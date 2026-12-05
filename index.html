@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="css/ax-open-market.css?v=20261118-top-only-v3">
   <link rel="stylesheet" href="css/ax-smart-finding-web-v11.5.css?v=20261118"/>
   <link rel="stylesheet" href="css/ax-studio-v11.css?v=20261205"/>
+  <link rel="stylesheet" href="css/ax-home-studio.css?v=20261205"/>
 </head>
 <body>
 <!-- brand splash: shown on first load and before any slow transition -->
@@ -66,6 +67,7 @@
   <span class="mob-only">Works</span>
 </a>
 <a href="#why-aalynex" class="nav-link">Why Aalynex</a>
+<a href="#ax-home-platform" class="nav-link">Platform</a>
 <a href="#faq" class="nav-link">FAQ</a>
 <a href="#" class="nav-link" onclick="openTeamModal();return false;">Team</a>
   </div>
@@ -76,36 +78,76 @@
     </div>
   </nav>
   <div class="page-content"></div>
-  <div class="hero">
-    <div class="hero-glow"></div>
-    <h1>Connect <em>Creators</em><br/>with Pro Editors</h1>
-    <p class="hero-sub">Post Your Video Project, Find Expert Freelance Editors, Chat In Real-Time And Get Polished Content &mdash; Delivered Fast.</p>
-    <div class="hero-cta">
-      <button class="btn btn-primary hero-btn" onclick="goAuth('signup','creator')">I'm a Creator &rarr;</button>
-      <button class="btn btn-light hero-btn" onclick="goAuth('signup','freelancer')">I'm a Freelancer &rarr;</button>
+  <section class="ax-home-hero" id="ax-home-top" aria-labelledby="ax-home-title">
+    <div class="ax-home-art" aria-hidden="true">
+      <svg viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="ax-home-dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".7" fill="currentColor"/></pattern>
+          <linearGradient id="ax-home-fade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
+          <mask id="ax-home-mask"><rect width="1440" height="820" fill="url(#ax-home-fade)"/></mask>
+        </defs>
+        <path class="ax-home-arc-fill" d="M-250 20 Q230 330 510 -180 L-250 -180Z"/>
+        <path class="ax-home-arc-fill" d="M-220 690 Q200 500 500 920 L-220 920Z"/>
+        <path class="ax-home-arc-fill" d="M870 -120 Q1190 290 1650 65 L1650 -120Z"/>
+        <path class="ax-home-arc" d="M-250 20 Q230 330 510 -180 M-220 690 Q200 500 500 920 M870 -120 Q1190 290 1650 65 M1030 930 Q1210 580 1600 710" fill="none"/>
+        <path class="ax-home-mesh" d="M-100 630 Q220 670 360 820 T1100 690 Q1390 560 1550 770 L1550 900 L-100 900Z" fill="url(#ax-home-dots)" mask="url(#ax-home-mask)"/>
+        <path class="ax-home-mesh" d="M-30 -40 H690 Q460 255 125 144Z" fill="url(#ax-home-dots)" mask="url(#ax-home-mask)"/>
+        <circle class="ax-home-arc" cx="36" cy="205" r="55" fill="none"/><circle class="ax-home-arc" cx="1450" cy="480" r="70" fill="none"/>
+      </svg>
     </div>
+    <div class="ax-home-wrap ax-home-hero-grid">
+      <div class="ax-home-copy">
+        <div class="ax-home-kicker">THE CREATIVE MARKETPLACE</div>
+        <h1 id="ax-home-title">Great content<br class="ax-home-head-break"> starts with the<br class="ax-home-head-break"> right <em>editor.</em></h1>
+        <p>Aalynex brings creators and freelance editors together. Find talent, manage your video projects, share feedback and deliver the final cut &mdash; in one workspace.</p>
+        <div class="ax-home-actions"><button class="btn btn-primary hero-btn" onclick="goAuth('signup','creator')">I'm a Creator &rarr;</button><button class="btn btn-light hero-btn" onclick="goAuth('signup','freelancer')">I'm a Freelancer &#8599;</button></div>
+        <div class="ax-home-notes"><span>Private invitations or Open Market</span><span>From project brief to final delivery</span></div>
+      </div>
+      <div class="ax-home-demo">
+        <div class="ax-home-demo-head"><span><i></i> THE AALYNEX WORKSPACE</span><div class="ax-home-switch" role="group" aria-label="Workspace preview"><button type="button" data-home-role="creator" aria-pressed="true">Creator</button><button type="button" data-home-role="freelancer" aria-pressed="false">Freelancer</button></div></div>
+        <div class="ax-home-demo-screen"><div class="ax-home-demo-view" data-home-view="creator" >
+ <div class="ax-home-mini-nav"><span class="ax-home-mini-logo"><img class="logo-img" src="aalynex-logo.png" alt="" aria-hidden="true">Aal<span class="logo-accent">y</span>nex</span><span>Workspace / Overview</span><span class="ax-home-mini-avatar">C</span></div>
+ <div class="ax-home-mini-main"><div class="ax-home-mini-kicker">CREATOR WORKSPACE · SAMPLE DATA</div><div class="ax-home-mini-head"><div><strong>Overview</strong><small>Track projects, review deliveries and manage editors.</small></div><span class="ax-home-mini-action">+ New project</span></div>
+ <div class="ax-home-mini-metrics"><div><small>Active projects</small><strong>02</strong><small>In production</small></div><div><small>Awaiting review</small><strong>01</strong><small>Delivery to review</small></div><div><small>Completed</small><strong>02</strong><small>Finished projects</small></div><div><small>Pending settlement</small><strong>₹8,500</strong><small>Review payments</small></div></div>
+ <div class="ax-home-mini-work"><div class="ax-home-mini-queue"><strong>Needs your attention</strong><div><small>01</small><span><b>Review Kyoto final cut</b><small>Final revision is ready</small></span><small>Review &rarr;</small></div><div><small>02</small><span><b>Confirm the opening sequence</b><small>Product launch · Editor message</small></span><small>Message &rarr;</small></div><div><small>03</small><span><b>Open Market request</b><small>Waiting for an editor</small></span><small>Market &rarr;</small></div></div>
+ <div class="ax-home-mini-status"><small>Project status</small><strong>4</strong><small>Live projects</small><div class="ax-home-mini-bar"><i></i><i></i><i></i></div><small>2 in production · 1 in review</small><small>1 finding an editor</small></div></div>
+ <div class="ax-home-mini-ledger"><strong>Recent projects</strong><div class="ax-home-mini-table"><div class="ax-home-mini-columns"><span>Project</span><span>Editor</span><span>Due date</span><span>Status</span></div><div><b>Travel vlog — Kyoto series</b><span>Aarav M.</span><span>21 Nov</span><span class="ax-home-mini-state">Review</span></div><div><b>November product launch</b><span>Sana K.</span><span>24 Nov</span><span class="ax-home-mini-state">In progress</span></div><div><b>Podcast highlights</b><span>Rohan D.</span><span>27 Nov</span><span class="ax-home-mini-state">In progress</span></div></div></div></div></div><div class="ax-home-demo-view" data-home-view="freelancer" hidden>
+ <div class="ax-home-mini-nav"><span class="ax-home-mini-logo"><img class="logo-img" src="aalynex-logo.png" alt="" aria-hidden="true">Aal<span class="logo-accent">y</span>nex</span><span>Workspace / Overview</span><span class="ax-home-mini-avatar">F</span></div>
+ <div class="ax-home-mini-main"><div class="ax-home-mini-kicker">FREELANCER WORKSPACE · SAMPLE DATA</div><div class="ax-home-mini-head"><div><strong>Overview</strong><small>Manage work, discover projects and track earnings.</small></div><span class="ax-home-mini-action">Browse projects</span></div>
+ <div class="ax-home-mini-metrics"><div><small>Ongoing projects</small><strong>02</strong><small>In progress</small></div><div><small>Project requests</small><strong>03</strong><small>Available work</small></div><div><small>Completed</small><strong>05</strong><small>Delivered projects</small></div><div><small>Total earned</small><strong>₹18,500</strong><small>Example earnings</small></div></div>
+ <div class="ax-home-mini-work"><div class="ax-home-mini-queue"><strong>Your work queue</strong><div><small>01</small><span><b>Kyoto travel vlog</b><small>Final cut due tomorrow</small></span><small>Manage &rarr;</small></div><div><small>02</small><span><b>Product launch teaser</b><small>Revision notes received</small></span><small>Deliver &rarr;</small></div><div><small>03</small><span><b>New project request</b><small>Open Market · Brand video</small></span><small>Browse &rarr;</small></div></div>
+ <div class="ax-home-mini-status"><small>Available opportunities</small><strong>3</strong><small>Project requests</small><div class="ax-home-mini-bar"><i></i><i></i><i></i></div><small>2 Open Market · 1 private invite</small><small>Browse project requests</small></div></div>
+ <div class="ax-home-mini-ledger"><strong>Ongoing work</strong><div class="ax-home-mini-table"><div class="ax-home-mini-columns"><span>Project</span><span>Creator</span><span>Due date</span><span>Status</span></div><div><b>Travel vlog — Kyoto series</b><span>Creator A.</span><span>21 Nov</span><span class="ax-home-mini-state">In progress</span></div><div><b>Product launch teaser</b><span>Creator B.</span><span>24 Nov</span><span class="ax-home-mini-state">In progress</span></div><div><b>Podcast highlights</b><span>Creator C.</span><span>27 Nov</span><span class="ax-home-mini-state">Delivered</span></div></div></div></div></div><button class="ax-home-expand" type="button" id="ax-home-expand" aria-haspopup="dialog">&#8599; Expand</button></div>
+        <div class="ax-home-demo-foot"><span id="ax-home-caption">Manage projects, editors and deliveries</span><span>Sample workspace</span></div>
+      </div>
+    </div>
+  </section>
+  <div class="ax-home-strip"><div class="ax-home-wrap ax-home-strip-inner"><strong>Built for the way<br> you create.</strong><span>01 &nbsp; YouTube &amp; long-form</span><span>02 &nbsp; Shorts &amp; reels</span><span>03 &nbsp; Brand &amp; commercial</span><span>04 &nbsp; Podcasts &amp; interviews</span></div></div>
+  <section class="ax-home-audience ax-home-wrap" id="ax-home-audience">
+    <div class="ax-home-section-head"><div><div class="ax-home-kicker">01 / TWO SIDES. ONE WORKSPACE.</div><h2>The right partner.<br>The right project.</h2></div><p>Post Your Video Project, Find Expert Freelance Editors, Chat In Real-Time And Get Polished Content &mdash; Delivered Fast.</p></div>
     <div class="role-cards">
       <div class="role-card cc" onclick="goAuth('signup','creator')">
         <div class="role-icon-wrap">
           <svg viewBox="0 0 24 24"><rect x="2" y="3" width="15" height="13" rx="2"/><polygon points="22 7 17 10 22 13 22 7"/></svg>
         </div>
         <h3>For Creators</h3>
-        <p>Post Projects, Choose Editors, Receive Polished Videos.</p>
+        <p>Post Projects, Choose Editors, Receive Polished Videos.</p><ul><li>Choose talent by skills and portfolio</li><li>Post to Open Market or send private invitations</li><li>Review deliveries before approval</li></ul><span class="ax-home-role-link">Start as a creator &rarr;</span>
       </div>
       <div class="role-card fc" onclick="goAuth('signup','freelancer')">
         <div class="role-icon-wrap">
           <svg viewBox="0 0 24 24"><path d="M6 6a3 3 0 1 0 0.01 0M6 18a3 3 0 1 0 0.01 0M20 4L8.5 15.5M14 14l6 6M8.5 8.5L12 12"/></svg>
         </div>
         <h3>For Editors</h3>
-        <p>Browse Projects, Set Your Budget, Grow Your Portfolio.</p>
+        <p>Browse Projects, Set Your Budget, Grow Your Portfolio.</p><ul><li>Show your skills and share your portfolio</li><li>Accept eligible project requests</li><li>Track your work and earnings</li></ul><span class="ax-home-role-link">Start as a freelancer &rarr;</span>
       </div>
     </div>
-  </div>
+  </section>
 
   <section class="how-section" id="how-it-works">
     <div class="section-heading">How <em>Aalynex</em> Works</div>
     <p class="section-sub">Three Simple Steps To Get Your Video Edited By A Pro</p>
-    <div class="how-cards">
+    <div class="ax-home-switch ax-home-flow-switch" role="group" aria-label="Choose a workflow"><button type="button" data-home-flow="creator" aria-pressed="true">For creators</button><button type="button" data-home-flow="freelancer" aria-pressed="false">For freelancers</button></div>
+    <div class="how-cards" data-home-flow-view="creator">
       <div class="how-card">
         <span class="how-card-num">1</span>
         <div class="how-card-icon-wrap">
@@ -130,6 +172,11 @@
         <div class="how-card-step">Get Final Video</div>
         <div class="how-card-sub">Review, Approve And Receive Your Polished Edited Content &mdash; Delivered Fast</div>
       </div>
+    </div>
+    <div class="how-cards" data-home-flow-view="freelancer" hidden>
+      <article class="how-card"><span class="how-card-num">1</span><div class="how-card-step">Build your profile</div><div class="how-card-sub">Show your skills, experience and portfolio.</div></article>
+      <article class="how-card"><span class="how-card-num">2</span><div class="how-card-step">Find a project</div><div class="how-card-sub">Browse available requests, negotiate terms and accept eligible work.</div></article>
+      <article class="how-card"><span class="how-card-num">3</span><div class="how-card-step">Deliver your work</div><div class="how-card-sub">Collaborate with creators, upload your edit and track your earnings.</div></article>
     </div>
   </section>
 
@@ -168,11 +215,24 @@
     </div>
   </div>
 
+  </section>
+  <section class="ax-home-feature-section" id="ax-home-platform"><div class="ax-home-wrap">
+    <div class="ax-home-section-head"><div><div class="ax-home-kicker">03 / THE PLATFORM</div><h2>Your creative process.<br>One connected workspace.</h2></div><p>From choosing an editor to reviewing the final cut, keep the work and conversations in one place.</p></div>
+    <div class="ax-home-feature-grid">
+      <article><span>01 / MATCH</span><h3>Open Market</h3><p>Publish a project to eligible freelancers. The first successful acceptance gets the project. Or invite your preferred editors privately.</p></article>
+      <article><span>02 / DISCOVER</span><h3>Smart Finding</h3><p>Explore editor recommendations based on your project and decide who receives an invitation.</p></article>
+      <article><span>03 / PREMIUM</span><h3>Managed Editing</h3><p>Explore managed editors through Aalynex Premium. Access and subscription details are available in the creator workspace.</p></article>
+      <article><span>04 / CREATE</span><h3>Creator tools</h3><p>Explore AI Ideas &amp; Scripts, Channel Analyzer and Thumbnail Maker from your creator dashboard.</p></article>
+      <article><span>05 / COLLABORATE</span><h3>Messages &amp; revisions</h3><p>Share feedback, exchange files, follow deliveries and request revisions within the project workflow.</p></article>
+      <article><span>06 / SETTLE</span><h3>Payments &amp; earnings</h3><p>Keep project payment status, approvals and earnings visible in your respective workspace.</p></article>
+    </div><div class="ax-home-feature-action"><button type="button" class="btn btn-primary" onclick="goAuth('signup','creator')">Explore creator workspace &rarr;</button><button type="button" class="btn btn-light" onclick="goAuth('signup','freelancer')">Join as a freelancer &rarr;</button></div>
+  </div></section>
 <!-- ============ FAQ SECTION ============ -->
 <section class="faq-section" id="faq">
   <div class="faq-inner">
     <div class="section-heading" style="text-align:center;margin-bottom:8px;">Frequently Asked <em>Questions</em></div>
     <p class="section-sub" style="text-align:center;">Everything You Need To Know Before You Start Working With Aalynex</p>
+    <div class="ax-home-faq-search"><label for="ax-home-faq-query">Search all questions</label><input type="search" id="ax-home-faq-query" placeholder="Try payments, projects or account" autocomplete="off"><small id="ax-home-faq-count" role="status" aria-live="polite"></small></div>
     <div class="faq-layout">
       <div class="faq-cats" id="faq-cats" role="tablist" aria-label="FAQ categories">
         <button type="button" class="faq-cat active" data-cat="fc0" role="tab" aria-selected="true">Getting Started</button>
@@ -601,8 +661,8 @@
     </div>
       </div>
   </section>
-  </section>
-
+  <section class="ax-home-final ax-home-wrap"><div><div class="ax-home-kicker">YOUR NEXT PROJECT STARTS HERE</div><h2>Your next video starts here.</h2><p>Find an editor for your next project, or put your editing skills to work.</p></div><div class="ax-home-actions"><button class="btn btn-primary" onclick="goAuth('signup','creator')">Post a project &rarr;</button><button class="btn btn-light" onclick="goAuth('signup','freelancer')">Find editing work &rarr;</button></div></section>
+  <dialog id="ax-home-preview-dialog" aria-labelledby="ax-home-dialog-title"><div class="ax-home-dialog-bar"><strong id="ax-home-dialog-title">Workspace preview — sample data</strong><button type="button" id="ax-home-dialog-close" aria-label="Close workspace preview">&#10005;</button></div><div id="ax-home-dialog-content"></div></dialog>
   <footer class="site-footer">
     <div class="foot-inner">
       <div class="foot-top">
@@ -974,6 +1034,7 @@
 <script src="js/main.js?v=aalynex-profile-privacy-v1"></script>
 <script src="js/ax-web-v87-main-guards.js?v=20261112-v87"></script>
 <script src="js/ax-studio-v11.js?v=20261205"></script>
+<script src="js/ax-home-studio.js?v=20261205"></script>
 
 <!-- Aalynex compliance links: generated by compliance installer -->
 <div id="aalynex-policy-links" style="text-align:center;padding:24px 14px;background:rgba(16,19,35,.96);color:#f3f1ff;font:13px system-ui,sans-serif;line-height:2.4">
