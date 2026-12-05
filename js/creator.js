@@ -336,6 +336,29 @@ function cHome() {
   const active = projs.filter(p => p.status === 'ongoing').length;
   const done   = projs.filter(p => p.status === 'completed').length;
   const recent = projs.slice(-4).reverse();
+  // Presentation only: use the original project state and manageProject action.
+  const awaiting = projs.filter(p => p.status === 'ongoing' && p.editedUploaded && !p.paid);
+  const finding = projs.filter(p => p.status === 'open');
+  const production = projs.filter(p => p.status === 'ongoing' && !awaiting.includes(p));
+  const liveCount = active + finding.length;
+  const actions = [...awaiting.map(p=>({p,label:'Review delivery',kind:'REVIEW'})),
+    ...finding.map(p=>({p,label:p.openMarket ? (p.marketReady ? 'Open Market · Awaiting acceptance' : 'Preparing Open Market listing') : 'Waiting for editor acceptance',kind:'MATCH'})),
+    ...production.map(p=>({p,label:'Project in progress',kind:'MANAGE'}))];
+  const workbench = `
+    <section class="ax-studio-workbench">
+      <div class="ax-studio-queue">
+        <div class="ax-studio-queue-head"><div><h3>Needs your attention</h3><p>Review deliveries and keep active projects moving.</p></div><span class="ax-studio-count">${escapeHtml(actions.length)} active</span></div>
+        ${actions.slice(0,4).map(({p,label,kind},i)=>`<button type="button" class="ax-studio-task" data-app-click="${appEvent("manageProject",[String(p.id ?? '')])}"><span class="ax-studio-task-index">${String(i+1).padStart(2,'0')}</span><span><strong>${escapeHtml(p.title)}</strong><small>${escapeHtml(label)}</small></span><span class="ax-studio-task-action">${kind} &rarr;</span></button>`).join('') || '<p class="ax-studio-empty">No active projects need attention. Post a project whenever you are ready.</p>'}
+      </div>
+      <div class="ax-studio-context">
+        <h3>Project status</h3><strong class="ax-studio-context-total">${escapeHtml(liveCount)}</strong><p>Live projects</p>
+        <div class="ax-studio-status-bar" aria-hidden="true"><span style="flex:${production.length}"></span><span style="flex:${awaiting.length}"></span><span style="flex:${finding.length}"></span></div>
+        <div class="ax-studio-context-line"><span>In production</span><strong>${production.length}</strong></div>
+        <div class="ax-studio-context-line"><span>Delivery uploaded · unpaid</span><strong>${awaiting.length}</strong></div>
+        <div class="ax-studio-context-line"><span>Finding an editor</span><strong>${finding.length}</strong></div>
+        <button type="button" class="ax-studio-context-link" onclick="cPage('browse',null)">Browse creative talent &rarr;</button>
+      </div>
+    </section>`;
 
   // ── Freelancer preview row (Top 6, last 7 days) ──
   const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -404,7 +427,7 @@ function cHome() {
     </div>` : '';
 
   return `
-  <div class="page-head"><h2>Dashboard</h2><p>Overview of your creator activity</p></div>
+  <div class="page-head ax-studio-homehead"><div><span class="ax-studio-eyebrow">Creator workspace</span><h2>Overview</h2><p>Track projects, review deliveries and manage your editors.</p></div><div class="ax-studio-home-actions"><button class="btn btn-ghost" onclick="cPage('browse',null)">Explore editors</button><button class="btn btn-primary" onclick="activeManageProjectId=null; cPage('new',null)">+ New project</button></div></div>
   <div class="cards-grid">
     <div class="mc a" style="cursor:pointer;" title="View ongoing projects" onclick="cPage('projects', document.querySelector('[data-page=projects]')); setTimeout(()=>filterProjects('ongoing'), 150)">
       <div class="label">Active Projects</div><div class="value">${escapeHtml(active)}</div><div class="sub">Currently ongoing</div>
@@ -426,8 +449,8 @@ function cHome() {
       <div class="value" style="font-size:1rem;font-family:'DM Sans',sans-serif;font-weight:500;color:var(--text);">Find &amp; Hire</div>
       <div class="sub" style="color:var(--accent2);font-weight:500;margin-top:2px;">Top talent available →</div>
     </div>
-  </div>${fRow}
-  <div onclick="cPage('managed',document.querySelector('[data-page=managed]'))" style="cursor:pointer;display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,rgba(224,92,42,.12),rgba(124,58,237,.1));border:1.5px solid rgba(224,92,42,.3);border-radius:var(--radius-lg);padding:16px 18px;margin-bottom:24px;">
+  </div>${workbench}
+  <div class="ax-studio-managed" onclick="cPage('managed',document.querySelector('[data-page=managed]'))" style="cursor:pointer;display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,rgba(224,92,42,.12),rgba(124,58,237,.1));border:1.5px solid rgba(224,92,42,.3);border-radius:var(--radius-lg);padding:16px 18px;margin-bottom:24px;">
     <div style="font-size:1.8rem;">🏆</div>
     <div style="flex:1;">
       <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:.95rem;color:var(--text);">Managed Editing <span style="font-size:.6rem;background:var(--accent);color:#fff;padding:2px 7px;border-radius:99px;vertical-align:middle;">PREMIUM</span></div>
@@ -435,7 +458,7 @@ function cHome() {
     </div>
     <div style="font-weight:700;color:var(--accent);font-size:.85rem;white-space:nowrap;">Explore →</div>
   </div>
-  <div class="section-title">Recent Projects</div>
+  <div class="ax-studio-ledger-head"><div class="section-title">Recent Projects</div><button class="btn btn-ghost btn-xs" onclick="cPage('projects',null)">All projects &rarr;</button></div>
   <div class="project-list">
     ${recent.length
       ? recent.map(p => `
@@ -452,7 +475,7 @@ function cHome() {
   <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;">
     <button class="btn btn-primary" onclick="activeManageProjectId=null; cPage('new',null)">+ Post New Project</button>
     <button class="btn btn-ghost" onclick="cPage('projects',null)">View All Projects &rarr;</button>
-  </div>`;
+  </div><div class="ax-studio-freelancers">${fRow}</div>`;
 }
 async function viewFreelancerPortfolio(freelancerId) {
   document.getElementById('modal-title').textContent = 'Freelancer Portfolio';

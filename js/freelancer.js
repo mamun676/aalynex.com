@@ -159,15 +159,30 @@ function fHome() {
   const projs    = DB.projects().filter(p => p.freelancerId === CU.id);
   const earned   = projs.filter(p => p.paid).reduce((s, p) => s + p.budget, 0);
   const openProjs = DB.projects().filter(axIsFreelancerRequest);
+  const active = projs.filter(p=>p.status === 'ongoing');
+  const editing = active.filter(p=>!p.editedUploaded);
+  const delivered = active.filter(p=>p.editedUploaded);
+  const market = openProjs.filter(p=>p.openMarket === true).length;
+  const queue = [...editing.map(p=>({p,label:'Editing / delivery pending',kind:'MANAGE'})),
+    ...delivered.map(p=>({p,label:'Delivery uploaded',kind:'VIEW'}))];
+  const workbench = `
+    <section class="ax-studio-workbench">
+      <div class="ax-studio-queue"><div class="ax-studio-queue-head"><div><h3>Your work queue</h3><p>Keep track of current work and delivery status.</p></div><span class="ax-studio-count">${escapeHtml(active.length)} active</span></div>
+      ${queue.slice(0,4).map(({p,label,kind},i)=>`<button type="button" class="ax-studio-task" data-app-click="${appEvent("fViewOngoing",[String(p.id ?? '')])}"><span class="ax-studio-task-index">${String(i+1).padStart(2,'0')}</span><span><strong>${escapeHtml(p.title)}</strong><small>${escapeHtml(label)} · Due ${escapeHtml(fmtDate(p.deadline))}</small></span><span class="ax-studio-task-action">${kind} &rarr;</span></button>`).join('') || '<p class="ax-studio-empty">No active projects. Browse requests to find your next opportunity.</p>'}
+      </div><div class="ax-studio-context"><h3>Available opportunities</h3><strong class="ax-studio-context-total">${escapeHtml(openProjs.length)}</strong><p>Project requests</p>
+      <div class="ax-studio-status-bar" aria-hidden="true"><span style="flex:${market}"></span><span style="flex:${openProjs.length-market}"></span></div>
+      <div class="ax-studio-context-line"><span>Open Market</span><strong>${market}</strong></div><div class="ax-studio-context-line"><span>Private invitations</span><strong>${openProjs.length-market}</strong></div>
+      <button type="button" class="ax-studio-context-link" onclick="fPage('browse',null)">Browse project requests &rarr;</button></div>
+    </section>`;
   return `
-  <div class="page-head"><h2>Dashboard</h2><p>Your freelancing overview</p></div>
+  <div class="page-head ax-studio-homehead"><div><span class="ax-studio-eyebrow">Freelancer workspace</span><h2>Overview</h2><p>Manage active work, discover opportunities and track your earnings.</p></div><div class="ax-studio-home-actions"><button class="btn btn-ghost" onclick="fPage('ongoing',null)">Ongoing work</button><button class="btn btn-primary" onclick="fPage('browse',null)">Browse projects</button></div></div>
   <div class="cards-grid">
     <div class="mc a"><div class="label">Ongoing</div><div class="value">${escapeHtml(projs.filter(p => p.status === 'ongoing').length)}</div></div>
     <div class="mc g"><div class="label">Total Earned</div><div class="value">₹${escapeHtml(fmt(earned))}</div></div>
     <div class="mc p"><div class="label">Completed</div><div class="value">${escapeHtml(projs.filter(p => p.status === 'completed').length)}</div></div>
     <div class="mc b"><div class="label">Requests</div><div class="value">${escapeHtml(openProjs.length)}</div></div>
-  </div>
-  <div class="section-title">Your Ongoing Projects</div>
+  </div>${workbench}
+  <div class="ax-studio-ledger-head"><div class="section-title">Your Ongoing Projects</div><button class="btn btn-ghost btn-xs" onclick="fPage('ongoing',null)">View all &rarr;</button></div>
   <div class="project-list">
     ${projs.filter(p => p.status === 'ongoing').map(p => { const c = DB.users().find(u => u.id === p.creatorId); return `<div class="pc" style="cursor:pointer;" data-app-click="${appEvent("fViewProject", [String(p.id ?? '')])}"><div class="pico">${contentIconSvg(p.contentType)}</div><div class="pinfo"><div class="ptitle">${escapeHtml(p.title)}</div><div class="pmeta">From ${escapeHtml(c?.name || 'Creator')} &#183; &#8377;${escapeHtml(fmt(p.budget))}</div></div><div class="pstatus ${escapeHtml(statusClass(p.status))}">${escapeHtml(statusLabel(p.status))}</div></div>`; }).join('')
       || '<div style="color:var(--text-3);font-size:.85rem;padding:16px 0;">No ongoing projects. <a style="color:var(--accent);cursor:pointer;" onclick="fPage(\'browse\',null)">Browse open projects &rarr;</a></div>'}
