@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="css/ax-smart-finding-web-v11.5.css?v=20261118"/>
   <link rel="stylesheet" href="css/ax-studio-v11.css?v=account-settings-20261205"/>
   <link rel="stylesheet" href="css/ax-home-studio.css?v=20261205-centered"/>
+  <link rel="stylesheet" href="css/ax-auth-studio.css?v=20261205-centered"/>
 </head>
 <body>
 <!-- brand splash: shown on first load and before any slow transition -->
@@ -745,52 +746,54 @@
     </div>
     <div class="nav-right">
   <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme"><svg class="ic-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1.5 12h3M19.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
-  <button class="btn btn-ghost btn-sm nav-back" onclick="showScreen('screen-landing')" aria-label="Back to home" title="Back"><span class="nav-back-arrow" aria-hidden="true">&larr;</span><span class="nav-back-text"> Back</span></button>
+  <button class="btn btn-ghost btn-sm nav-back" onclick="showScreen('screen-landing')" aria-label="Back to home" title="Back"><span class="nav-back-arrow" aria-hidden="true">&larr;</span><span class="nav-back-text"> Back to home</span></button>
     </div>
   </nav>
   <div class="auth-wrap">
+    <div class="ax-auth-art" aria-hidden="true"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="ax-auth-dot" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="currentColor"/></pattern><pattern id="ax-auth-grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="currentColor" stroke-width=".75"/></pattern></defs><g class="ax-auth-curves" fill="none"><path d="M-150 252 Q210 218 445 -100 M-140 950 Q50 568 450 646 M1040 1000 Q1220 697 1540 708 M980 518 Q1320 436 1510 80"/><path d="M-160 275 Q215 240 465 -105 M1025 1020 Q1225 720 1550 730" opacity=".35"/></g><g class="ax-auth-pattern"><rect x="1200" y="130" width="102" height="85" fill="url(#ax-auth-dot)"/><rect x="110" y="748" width="102" height="85" fill="url(#ax-auth-dot)"/><rect x="40" y="240" width="168" height="168" fill="url(#ax-auth-grid)" opacity=".38"/><rect x="1240" y="570" width="168" height="168" fill="url(#ax-auth-grid)" opacity=".38"/></g></svg></div>
     <div class="auth-box fade-in">
   <div class="auth-head">
     <div class="auth-brand logo">
       <img src="aalynex-logo.png" class="logo-img" draggable="false" alt="Aalynex logo">
       <span class="logo-text" draggable="false">Aal<span class="logo-accent">y</span>nex</span>
     </div>
-    <p class="auth-welcome">Welcome &#128075; Let's get started!</p>
+    <h1 class="auth-welcome">Welcome to Aalynex</h1>
+    <p class="auth-welcome-sub">Access your workspace and pick up where you left off.</p>
   </div>
   <div class="auth-tabs">
-        <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">Login</div>
-        <div class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Sign Up</div>
+        <button type="button" class="auth-tab active" id="tab-login" onclick="switchTab('login')">Log in</button>
+        <button type="button" class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Sign Up</button>
       </div>
       <div id="form-login">
-        <div class="role-select">
-          <div class="role-btn ac" id="lr-c" onclick="setLRole('creator')">Creator</div>
-          <div class="role-btn" id="lr-f" onclick="setLRole('freelancer')">Freelancer</div>
+        <div class="ax-auth-role-label">Continue as</div><div class="role-select" role="group" aria-label="Account type">
+          <button type="button" class="role-btn ac" id="lr-c" onclick="setLRole('creator')"><span class="ax-auth-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span><span class="ax-auth-role-copy"><strong>Creator</strong><small>Hire creative talent</small></span><span class="ax-auth-radio" aria-hidden="true"></span></button>
+          <button type="button" class="role-btn" id="lr-f" onclick="setLRole('freelancer')"><span class="ax-auth-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8.1 8.1 12 12M8.1 15.9 20 4"/></svg></span><span class="ax-auth-role-copy"><strong>Freelancer</strong><small>Find editing work</small></span><span class="ax-auth-radio" aria-hidden="true"></span></button>
         </div>
-        <div class="fg"><label>Email Address</label><input type="email" id="login-email" autocomplete="username" placeholder="you@example.com"/></div>
-        <div class="fg"><label>Password</label><div class="ax-password-field"><input type="password" id="login-pw" autocomplete="current-password" placeholder="Enter your password"/><button type="button" onclick="toggleAuthPassword('login-pw',this)" aria-label="Show password" aria-pressed="false">Show</button></div></div>
-<div style="text-align:right;margin:-6px 0 2px;"><a onclick="doForgotPassword()" style="cursor:pointer;font-size:.8rem;color:var(--text-3);">Forgot password?</a></div>
+        <div class="fg"><label for="login-email">Email Address</label><input type="email" id="login-email" autocomplete="username" placeholder="you@example.com"/></div>
+        <div class="fg"><div class="ax-auth-label-row"><label for="login-pw">Password</label><button type="button" class="ax-auth-link" onclick="doForgotPassword()">Forgot password?</button></div><div class="ax-password-field"><input type="password" id="login-pw" autocomplete="current-password" placeholder="Enter your password"/><button type="button" onclick="toggleAuthPassword('login-pw',this)" aria-label="Show password" aria-pressed="false">Show</button></div></div>
+
 <div id="login-err" class="alert alert-e" style="display:none;" role="alert" aria-live="polite"></div>
-        <button class="btn btn-primary full-btn" style="margin-top:10px;" id="login-btn" onclick="doLogin()">Login &rarr;</button>
-        <div class="divider">or</div>
-        <div class="form-footer">Don't have an account? <a onclick="switchTab('signup')">Sign up free</a></div>
+        <button class="btn btn-primary full-btn" style="margin-top:10px;" id="login-btn" onclick="doLogin()">Log in &rarr;</button>
+        
+        <div class="form-footer">Don't have an account? <button type="button" class="ax-auth-link" onclick="switchTab('signup')">Create an account</button></div>
       </div>
       <div id="form-signup" style="display:none;">
-        <div class="role-select">
-          <div class="role-btn ac" id="sr-c" onclick="setSRole('creator')">Creator</div>
-          <div class="role-btn" id="sr-f" onclick="setSRole('freelancer')">Freelancer</div>
+        <div class="ax-auth-role-label">Continue as</div><div class="role-select" role="group" aria-label="Account type">
+          <button type="button" class="role-btn ac" id="sr-c" onclick="setSRole('creator')"><span class="ax-auth-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></span><span class="ax-auth-role-copy"><strong>Creator</strong><small>Hire creative talent</small></span><span class="ax-auth-radio" aria-hidden="true"></span></button>
+          <button type="button" class="role-btn" id="sr-f" onclick="setSRole('freelancer')"><span class="ax-auth-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8.1 8.1 12 12M8.1 15.9 20 4"/></svg></span><span class="ax-auth-role-copy"><strong>Freelancer</strong><small>Find editing work</small></span><span class="ax-auth-radio" aria-hidden="true"></span></button>
         </div>
         <div class="form-row">
-          <div class="fg"><label>Full Name</label><input type="text" id="su-name" placeholder="Your full name"/></div>
-          <div class="fg"><label>Phone</label><input type="tel" id="su-phone" placeholder="+91 9XXXXXXX"/></div>
+          <div class="fg"><label for="su-name">Full Name</label><input type="text" id="su-name" placeholder="Your full name"/></div>
+          <div class="fg"><label for="su-phone">Phone</label><input type="tel" id="su-phone" placeholder="+91 9XXXXXXX"/></div>
         </div>
         <div class="fg">
-          <label>Email Address</label>
+          <label for="su-email">Email Address</label>
           <input type="email" id="su-email" placeholder="you@example.com"/>
           <div class="otp-note">Verification email will be sent</div>
         </div>
-        <div class="fg"><label>Password</label><div class="ax-password-field"><input type="password" id="su-pw" autocomplete="new-password" oninput="updateSignupStrength()" placeholder="8+ characters, letters and numbers"/><button type="button" onclick="toggleAuthPassword('su-pw',this)" aria-label="Show password" aria-pressed="false">Show</button></div><div class="ax-password-strength" id="su-pw-strength" aria-live="polite">Use 8+ characters with letters and numbers.</div></div>
-        <div class="fg"><label>Confirm Password</label><div class="ax-password-field"><input type="password" id="su-pw2" autocomplete="new-password" placeholder="Enter password again"/><button type="button" onclick="toggleAuthPassword('su-pw2',this)" aria-label="Show password" aria-pressed="false">Show</button></div></div>
-        <div class="fg"><label>Profession</label>
+        <div class="fg"><label for="su-pw">Password</label><div class="ax-password-field"><input type="password" id="su-pw" autocomplete="new-password" oninput="updateSignupStrength()" placeholder="8+ characters, letters and numbers"/><button type="button" onclick="toggleAuthPassword('su-pw',this)" aria-label="Show password" aria-pressed="false">Show</button></div><div class="ax-password-strength" id="su-pw-strength" aria-live="polite">Use 8+ characters with letters and numbers.</div></div>
+        <div class="fg"><label for="su-pw2">Confirm Password</label><div class="ax-password-field"><input type="password" id="su-pw2" autocomplete="new-password" placeholder="Enter password again"/><button type="button" onclick="toggleAuthPassword('su-pw2',this)" aria-label="Show password" aria-pressed="false">Show</button></div></div>
+        <div class="fg"><label for="su-profession">Profession</label>
           <select id="su-profession">
             <option>Content Creator</option><option>Influencer</option>
             <option>YouTuber</option><option>Brand</option>
@@ -798,14 +801,14 @@
           </select>
         </div>
         <div id="su-creator-extra">
-          <div class="fg"><label>Primary Platform</label>
+          <div class="fg"><label for="su-platform">Primary Platform</label>
             <select id="su-platform"><option>YouTube</option><option>Instagram</option><option>LinkedIn</option><option>Multiple</option></select>
           </div>
         </div>
         <label class="ax-auth-terms"><input type="checkbox" id="su-terms"/> <span>I agree to the <a href="/terms.html" target="_blank" rel="noopener noreferrer">Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</span></label>
         <div id="signup-err" class="alert alert-e" style="display:none;margin-top:8px;" role="alert" aria-live="polite"></div>
         <button class="btn btn-primary full-btn" style="margin-top:14px;" id="signup-btn" onclick="doSignup()">Create Account &rarr;</button>
-        <div class="form-footer" style="margin-top:12px;">Already have an account? <a onclick="switchTab('login')">Log in</a></div>
+        <div class="form-footer" style="margin-top:12px;">Already have an account? <button type="button" class="ax-auth-link" onclick="switchTab('login')">Log in</button></div>
       </div>
     </div>
   </div>
