@@ -1,0 +1,138 @@
+/* Studio authentication: presentation only, scoped to the existing auth screen. */
+#screen-auth {
+ --bg:#f6f3ef;--bg2:#f0eeeb;--surface:#fdfcfb;--text:#242321;--text-2:#50565d;--text-3:#626970;
+ --glass-border:#e3ded9;--glass-border-strong:#d5d0cb;--accent:#b54c27;--accent-soft:#fbebe2;
+ --auth-action:#b54c27;--auth-action-hover:#943a1d;--auth-on-action:#fff;--auth-field:#fff;
+ --auth-glow:rgba(216,115,67,.23);--auth-ambient:rgba(188,152,124,.10);--auth-line:rgba(176,102,61,.23);
+ --auth-pattern:#897c73;--auth-shadow:0 24px 72px rgba(63,43,29,.11),0 3px 12px rgba(63,43,29,.04);
+ --auth-ring:rgba(181,76,39,.15);
+ position:relative;isolation:isolate;min-height:100vh;min-height:100dvh;
+ color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ background:radial-gradient(ellipse 50% 48% at 0% 0%,var(--auth-glow),transparent 78%),
+ radial-gradient(ellipse 45% 49% at 100% 100%,var(--auth-glow),transparent 80%),
+ radial-gradient(ellipse 60% 60% at 45% 45%,var(--auth-ambient),transparent 85%),var(--bg);
+}
+[data-theme="dark"] #screen-auth{
+ --bg:#15181b;--bg2:#23272b;--surface:#1c2023;--text:#f4f1ed;--text-2:#c6c9cc;--text-3:#a9afb5;
+ --glass-border:#353a3f;--glass-border-strong:#454b50;--accent:#ed956f;--accent-soft:#35271f;
+ --auth-action:#ed956f;--auth-action-hover:#f5ae8a;--auth-on-action:#211810;--auth-field:#22272b;
+ --auth-glow:rgba(210,111,61,.24);--auth-ambient:rgba(127,139,155,.07);--auth-line:rgba(228,150,101,.28);
+ --auth-pattern:#b2b7bd;--auth-shadow:0 26px 80px #00000045,0 3px 12px #00000020;
+ --auth-ring:rgba(237,149,111,.16);
+}
+#screen-auth::before,#screen-auth::after,#screen-auth .auth-wrap::before,#screen-auth .auth-wrap::after{
+ content:none;display:none;background:none;
+}
+#screen-auth>nav,#screen-auth>nav.scrolled{
+ width:min(1280px,calc(100% - 64px));max-width:none;height:72px;min-height:72px;margin:0 auto;
+ padding:0;position:relative;top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;
+ border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;z-index:2;
+}
+#screen-auth>nav .logo{font-size:22px;margin:0;gap:7px;flex:none;color:var(--text)}
+#screen-auth .logo-text{display:inline-block!important;color:var(--text);font-family:inherit;font-weight:700;letter-spacing:-.045em}
+#screen-auth .logo .logo-accent{color:#f26635;-webkit-text-fill-color:#f26635}
+#screen-auth>nav .logo-img{height:31px}
+#screen-auth>nav .nav-right{display:flex;gap:10px;align-items:center}
+#screen-auth>nav .theme-toggle,#screen-auth>nav .nav-back{
+ border:1px solid var(--glass-border-strong);border-radius:7px;background:var(--surface);
+ color:var(--text-2);box-shadow:none;transform:none;height:38px;min-height:38px;
+}
+#screen-auth>nav .theme-toggle{width:38px}
+#screen-auth>nav .nav-back{font-family:inherit;font-size:12px;font-weight:600;padding:0 13px;white-space:nowrap}
+#screen-auth>nav .nav-back-text{display:inline}
+#screen-auth .auth-wrap{
+ position:relative;z-index:1;display:flex;align-items:center;justify-content:center;
+ flex:1 0 auto;padding:38px 20px 58px;min-height:0;overflow:visible;
+}
+#screen-auth .ax-auth-art{position:absolute;inset:-72px 0 0;overflow:hidden;pointer-events:none;z-index:-1}
+#screen-auth .ax-auth-art svg{width:100%;height:100%;display:block}
+#screen-auth .ax-auth-curves{stroke:var(--auth-line);stroke-width:1.1;vector-effect:non-scaling-stroke}
+#screen-auth .ax-auth-pattern{color:var(--auth-pattern);opacity:.35}
+#screen-auth .auth-box{
+ width:100%;max-width:530px;padding:34px 38px 36px;min-width:0;overflow:visible;position:relative;
+ border:1px solid var(--glass-border);border-radius:22px;background:var(--surface);box-shadow:var(--auth-shadow);
+ backdrop-filter:none;animation:none;transform:none;z-index:1;
+}
+#screen-auth .auth-box::before,#screen-auth .auth-box::after{display:none;content:none}
+#screen-auth .auth-head{text-align:center;margin:0 0 23px}
+#screen-auth .auth-brand{display:flex;justify-content:center;align-items:center;gap:7px;margin:0 0 18px;font-size:26px;font-family:inherit}
+#screen-auth .auth-brand .logo-img{height:36px}
+#screen-auth .auth-welcome{font-family:inherit;font-size:clamp(25px,3vw,33px);line-height:1.15;letter-spacing:-.045em;font-weight:730;margin:0;color:var(--text)}
+#screen-auth .auth-welcome-sub{font-size:13px;line-height:1.55;color:var(--text-3);margin:9px 0 0}
+#screen-auth .auth-tabs{display:flex;gap:18px;border:0;border-bottom:1px solid var(--glass-border);border-radius:0;background:none;padding:0;margin:0 0 22px}
+#screen-auth .auth-tab{flex:0 0 auto;appearance:none;font-family:inherit;font-size:14px;font-weight:650;padding:11px 15px 13px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--text-3);box-shadow:none;cursor:pointer}
+#screen-auth .auth-tab.active{border-bottom-color:var(--accent);color:var(--accent);background:transparent;box-shadow:none}
+#screen-auth .auth-tab:hover{color:var(--accent)}
+#screen-auth .ax-auth-role-label{font-size:13px;font-weight:650;color:var(--text);margin:0 0 9px}
+#screen-auth .role-select{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 21px}
+#screen-auth .role-btn{
+ display:flex;align-items:center;gap:9px;text-align:left;min-width:0;min-height:61px;padding:11px 10px;
+ border:1px solid var(--glass-border-strong);border-radius:8px;background:var(--auth-field);box-shadow:none;
+ font-family:inherit;color:var(--text-3);cursor:pointer;transform:none;
+}
+#screen-auth .role-btn:is(.ac,.af){background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+#screen-auth .ax-auth-role-icon{display:flex;flex:none;align-items:center;justify-content:center}
+#screen-auth .ax-auth-role-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#screen-auth .ax-auth-role-copy{flex:1;min-width:0}
+#screen-auth .ax-auth-role-copy strong{display:block;font-size:13px;color:var(--text);font-weight:700;line-height:1.3}
+#screen-auth .ax-auth-role-copy small{display:block;font-size:11px;color:var(--text-3);line-height:1.35;margin-top:3px}
+#screen-auth .ax-auth-radio{width:14px;height:14px;flex:none;border:1.5px solid var(--text-3);border-radius:50%}
+#screen-auth .role-btn:is(.ac,.af) .ax-auth-radio{border:4px solid var(--accent);background:var(--surface)}
+#screen-auth .fg{min-width:0;margin:0 0 17px}
+#screen-auth .fg label{display:block;font-family:inherit;color:var(--text);font-size:13px;line-height:1.4;font-weight:650;margin-bottom:7px}
+#screen-auth .ax-auth-label-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#screen-auth .fg :is(input,select){
+ width:100%;min-width:0;min-height:46px;padding:11px 13px;background:var(--auth-field);
+ border:1px solid var(--glass-border-strong);border-radius:8px;font-family:inherit;font-size:14px;
+ color:var(--text);box-shadow:none;transform:none;outline:none;
+}
+#screen-auth .fg :is(input,select):hover{border-color:var(--text-3);box-shadow:none}
+#screen-auth .fg :is(input,select):focus{background:var(--auth-field);border-color:var(--accent);box-shadow:0 0 0 3px var(--auth-ring);transform:none}
+#screen-auth .fg input::placeholder{color:var(--text-3);opacity:1}
+#screen-auth .fg select option{background:var(--surface);color:var(--text)}
+#screen-auth .ax-password-field input{padding-right:67px}
+#screen-auth .ax-password-field>button{color:var(--text-3);font-family:inherit;font-size:12px}
+#screen-auth .ax-auth-link{font-family:inherit;border:0;background:none;color:var(--accent);font-size:12px;font-weight:650;cursor:pointer;padding:0;line-height:1.5}
+#screen-auth .ax-auth-link:hover{text-decoration:underline}
+#screen-auth .btn-primary.full-btn{
+ width:100%;min-height:48px;border:1px solid var(--auth-action);border-radius:8px;
+ background:var(--auth-action);color:var(--auth-on-action);font-family:inherit;font-size:14px;
+ font-weight:700;letter-spacing:0;box-shadow:none;transform:none;
+}
+#screen-auth .btn-primary.full-btn::after{display:none}
+#screen-auth .btn-primary.full-btn:hover:not(:disabled){background:var(--auth-action-hover);border-color:var(--auth-action-hover);box-shadow:none;transform:none}
+#screen-auth .btn-primary.full-btn:disabled{opacity:.7;cursor:wait}
+#screen-auth .form-footer{font-size:13px;font-family:inherit;color:var(--text-3);text-align:center;margin:21px 0 0}
+#screen-auth .form-footer .ax-auth-link{font-size:13px}
+#screen-auth .form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#screen-auth .otp-note,#screen-auth .ax-password-strength{font-size:11px;line-height:1.5}
+#screen-auth .otp-note{color:var(--text-3)}
+#screen-auth .ax-auth-terms{color:var(--text-2);font-family:inherit;font-size:12px}
+#screen-auth :is(button,a,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:600px){
+ #screen-auth>nav,#screen-auth>nav.scrolled{width:calc(100% - 32px);height:60px;min-height:60px}
+ #screen-auth>nav .logo{font-size:19px;gap:5px}
+ #screen-auth>nav .logo-img{height:27px}
+ #screen-auth>nav .nav-right{gap:6px}
+ #screen-auth>nav .theme-toggle{width:34px;height:34px;min-height:34px}
+ #screen-auth>nav .nav-back{height:34px;min-height:34px;padding:0 9px}
+ #screen-auth .auth-wrap{padding:24px 14px 42px}
+ #screen-auth .auth-box{padding:26px 21px 29px;border-radius:16px}
+ #screen-auth .auth-brand{font-size:23px;margin-bottom:15px}
+ #screen-auth .auth-brand .logo-img{height:31px}
+ #screen-auth .auth-head{margin-bottom:20px}
+ #screen-auth .auth-welcome{font-size:26px}
+ #screen-auth .role-btn{gap:6px;padding:10px 8px}
+ #screen-auth .ax-auth-role-icon svg{width:18px;height:18px}
+ #screen-auth .ax-auth-role-copy small{font-size:10px}
+ #screen-auth .ax-auth-radio{width:12px;height:12px}
+ #screen-auth .fg :is(input,select){font-size:16px}
+ #screen-auth .ax-auth-art{inset:-60px 0 0}
+}
+@media(max-width:360px){
+ #screen-auth>nav .nav-back-text{display:none}
+ #screen-auth .auth-box{padding:24px 15px}
+ #screen-auth .ax-auth-role-icon{display:none}
+ #screen-auth .form-row{grid-template-columns:1fr;gap:0}
+}
+@media(prefers-reduced-motion:reduce){#screen-auth *{animation:none!important;transition:none!important}}
