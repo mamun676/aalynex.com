@@ -41,10 +41,6 @@
       if (callback) callback(selection);
     }));
   }
-  bindSwitch('data-home-role', 'data-home-view', role => {
-    const caption = $('#ax-home-caption');
-    if (caption) caption.textContent = role === 'creator' ? 'Manage projects, editors and deliveries' : 'Discover projects, manage work and track earnings';
-  });
   bindSwitch('data-home-flow', 'data-home-flow-view');
 
   $$('.role-card[role="button"]').forEach(card => {
@@ -55,30 +51,6 @@
       }
     });
   });
-
-  const dialog = $('#ax-home-preview-dialog');
-  const expand = $('#ax-home-expand');
-  const close = $('#ax-home-dialog-close');
-  const content = $('#ax-home-dialog-content');
-  if (dialog && expand && close && content && typeof dialog.showModal === 'function') {
-    expand.addEventListener('click', () => {
-      const active = $('.ax-home-demo-screen [data-home-view]:not([hidden])');
-      if (!active) return;
-      content.replaceChildren(active.cloneNode(true));
-      if (!dialog.open) dialog.showModal();
-      close.focus();
-    });
-    close.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', event => {
-      if (event.target === dialog) {
-        const bounds = dialog.getBoundingClientRect();
-        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
-      }
-    });
-    dialog.addEventListener('close', () => { content.replaceChildren(); expand.focus(); });
-  } else if (expand) {
-    expand.hidden = true;
-  }
 
   const input = $('#ax-home-faq-query');
   const count = $('#ax-home-faq-count');
