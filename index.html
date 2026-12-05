@@ -60,7 +60,7 @@
     <img src="aalynex-logo.png" class="logo-img" draggable="false" alt="Logo">
     <span class="logo-text" draggable="false" id="logoDrag">Aal<span class="logo-accent">y</span>nex</span>
   </div>
-  <div class="nav-center">
+  <div class="nav-center" id="ax-home-navigation">
     <a href="#" class="nav-link" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Home</a>
     <a href="#how-it-works" class="nav-link">
   <span class="desk-only">How It Works</span>
@@ -72,6 +72,7 @@
 <a href="#" class="nav-link" onclick="openTeamModal();return false;">Team</a>
   </div>
   <div class="nav-right">
+      <button type="button" class="ax-home-menu" id="ax-home-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="ax-home-navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme"><svg class="ic-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1.5 12h3M19.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
   <button class="btn btn-ghost btn-sm" onclick="goAuth('login')">Login</button>
       <button class="btn btn-primary btn-sm" onclick="goAuth('signup')"><span class="btn-text">Get Started</span><span class="btn-arrow">&rarr;</span></button>
@@ -126,14 +127,14 @@
   <section class="ax-home-audience ax-home-wrap" id="ax-home-audience">
     <div class="ax-home-section-head"><div><div class="ax-home-kicker">01 / TWO SIDES. ONE WORKSPACE.</div><h2>The right partner.<br>The right project.</h2></div><p>Post Your Video Project, Find Expert Freelance Editors, Chat In Real-Time And Get Polished Content &mdash; Delivered Fast.</p></div>
     <div class="role-cards">
-      <div class="role-card cc" onclick="goAuth('signup','creator')">
+      <div class="role-card cc" role="button" tabindex="0" onclick="goAuth('signup','creator')">
         <div class="role-icon-wrap">
           <svg viewBox="0 0 24 24"><rect x="2" y="3" width="15" height="13" rx="2"/><polygon points="22 7 17 10 22 13 22 7"/></svg>
         </div>
         <h3>For Creators</h3>
         <p>Post Projects, Choose Editors, Receive Polished Videos.</p><ul><li>Choose talent by skills and portfolio</li><li>Post to Open Market or send private invitations</li><li>Review deliveries before approval</li></ul><span class="ax-home-role-link">Start as a creator &rarr;</span>
       </div>
-      <div class="role-card fc" onclick="goAuth('signup','freelancer')">
+      <div class="role-card fc" role="button" tabindex="0" onclick="goAuth('signup','freelancer')">
         <div class="role-icon-wrap">
           <svg viewBox="0 0 24 24"><path d="M6 6a3 3 0 1 0 0.01 0M6 18a3 3 0 1 0 0.01 0M20 4L8.5 15.5M14 14l6 6M8.5 8.5L12 12"/></svg>
         </div>
