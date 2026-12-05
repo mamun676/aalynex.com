@@ -41,7 +41,7 @@
 .ax-studio-crumb{display:flex;align-items:center;gap:12px;margin-left:55px;color:var(--text-3);font-size:12px;min-width:0}
 .ax-studio-crumb strong{color:var(--text);font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ax-studio-crumb .ax-crumb-divider{color:var(--text-4)}
-:is(#screen-creator,#screen-freelancer) .dash-layout{isolation:isolate;background:var(--bg)}
+:is(#screen-creator,#screen-freelancer) .dash-layout{background:var(--bg)}
 :is(#screen-creator,#screen-freelancer) .sidebar{
  position:absolute;inset:0 auto 0 0;height:100%;max-width:calc(100vw - 38px);width:var(--sidebar-w);
  padding:17px 13px 14px;background:var(--surface);border-right:1px solid var(--glass-border);
@@ -198,3 +198,28 @@
  .ax-studio-task-action{font-size:10px}.ax-studio-home-actions{width:100%}.ax-studio-home-actions .btn{flex:1}
 }
 @media(prefers-reduced-motion:reduce){:is(#screen-creator,#screen-freelancer) .sidebar{transition:none}}
+
+/* Shared home section headers; keep the original row actions and editor cards. */
+:is(#screen-creator,#screen-freelancer) .ax-studio-ledger-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 19px;background:var(--surface);border:1px solid var(--glass-border);border-radius:9px 9px 0 0}
+:is(#screen-creator,#screen-freelancer) .ax-studio-ledger-head .section-title{margin:0}
+:is(#screen-creator,#screen-freelancer) .ax-studio-ledger-head+.project-list{border-top:0;border-radius:0 0 9px 9px}
+:is(#screen-creator,#screen-freelancer) .ax-studio-freelancers{margin-top:24px}
+:is(#screen-creator,#screen-freelancer) .ax-studio-status-bar span[style="flex:0"]{display:none}
+:is(#screen-creator,#screen-freelancer) .nav-item:focus-visible,:is(#screen-creator,#screen-freelancer) .sb-logout:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+:is(#screen-creator,#screen-freelancer) .cards-grid .mc.p>div[style*="position:absolute"]{display:none}
+:is(#screen-creator,#screen-freelancer) .cards-grid .mc.p>div[style*="display:flex"]>div[style*="linear-gradient"]{background:#635a85!important;box-shadow:none!important}
+:is(#screen-creator,#screen-freelancer) .project-list>.pc.ax-market-request{border-left:3px solid var(--accent)}
+/* Modal lives outside the role screen. Style only while a dashboard is active. */
+body:has(#screen-creator.active,#screen-freelancer.active) #modal-inner{
+ border-radius:10px;border:1px solid var(--glass-border-strong);box-shadow:0 18px 50px #00000024;
+ font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+body:has(#screen-creator.active,#screen-freelancer.active) #modal-inner :is(h3,h4,button,input,select,textarea){font-family:inherit}
+body:has(#screen-creator.active,#screen-freelancer.active) #modal-inner .btn-primary{background:#b54c27;box-shadow:none;border-radius:7px}
+body:has(#screen-creator.active,#screen-freelancer.active) #modal-inner .btn-primary::after{display:none}
+body:has(#screen-creator.active,#screen-freelancer.active) #modal-inner .btn-primary:hover{background:#963a1b;transform:none}
+@media(max-width:768px){
+ :is(#screen-creator,#screen-freelancer) .sidebar{max-height:100%;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+ :is(#screen-creator,#screen-freelancer) .ax-studio-ledger-head{padding:13px}
+ :is(#screen-creator,#screen-freelancer) .ax-studio-ledger-head .section-title{font-size:16px}
+}
