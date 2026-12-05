@@ -450,6 +450,7 @@ function cHome() {
       <div class="sub" style="color:var(--accent2);font-weight:500;margin-top:2px;">Top talent available →</div>
     </div>
   </div>${workbench}
+  <div class="ax-studio-freelancers">${fRow}</div>
   <div class="ax-studio-managed" onclick="cPage('managed',document.querySelector('[data-page=managed]'))" style="cursor:pointer;display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,rgba(224,92,42,.12),rgba(124,58,237,.1));border:1.5px solid rgba(224,92,42,.3);border-radius:var(--radius-lg);padding:16px 18px;margin-bottom:24px;">
     <div style="font-size:1.8rem;">🏆</div>
     <div style="flex:1;">
@@ -475,7 +476,7 @@ function cHome() {
   <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;">
     <button class="btn btn-primary" onclick="activeManageProjectId=null; cPage('new',null)">+ Post New Project</button>
     <button class="btn btn-ghost" onclick="cPage('projects',null)">View All Projects &rarr;</button>
-  </div><div class="ax-studio-freelancers">${fRow}</div>`;
+  </div>`;
 }
 async function viewFreelancerPortfolio(freelancerId) {
   document.getElementById('modal-title').textContent = 'Freelancer Portfolio';
