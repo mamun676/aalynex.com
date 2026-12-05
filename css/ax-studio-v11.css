@@ -223,3 +223,17 @@ body:has(#screen-creator.active,#screen-freelancer.active) #modal-inner .btn-pri
  :is(#screen-creator,#screen-freelancer) .ax-studio-ledger-head{padding:13px}
  :is(#screen-creator,#screen-freelancer) .ax-studio-ledger-head .section-title{font-size:16px}
 }
+
+/* Keep the exact production logo/wordmark visible in both themes and on phones. */
+:is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav) .logo-text{display:inline-block!important;color:var(--text);-webkit-text-fill-color:var(--text)}
+:is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav) .logo .logo-accent{color:#f26635;-webkit-text-fill-color:#f26635}
+@media(min-width:769px){
+ :is(#screen-creator,#screen-freelancer) .cards-grid:has(>.mc:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+ :is(#screen-creator,#screen-freelancer) .cards-grid:has(>.mc:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+ :is(#screen-creator,#screen-freelancer) .cards-grid:has(>.mc:only-child){grid-template-columns:1fr}
+}
+@media(max-width:360px){
+ :is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav){gap:7px;padding:0 8px}
+ :is(#screen-creator,#screen-freelancer) .nav-greeting{max-width:69px}
+ :is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav) .logo{font-size:17px}
+}
