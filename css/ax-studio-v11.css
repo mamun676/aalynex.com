@@ -237,3 +237,12 @@ body:has(#screen-creator.active,#screen-freelancer.active) #modal-inner .btn-pri
  :is(#screen-creator,#screen-freelancer) .nav-greeting{max-width:69px}
  :is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav) .logo{font-size:17px}
 }
+
+/* Shared settings page, scoped to both authenticated workspaces. */
+:is(#screen-creator,#screen-freelancer) .ax-account-settings{max-width:900px;margin-bottom:20px}
+:is(#screen-creator,#screen-freelancer) .ax-setting-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 4px;border-top:1px solid var(--glass-border);color:var(--text);text-decoration:none}
+:is(#screen-creator,#screen-freelancer) .ax-setting-row strong{display:block;font-size:14px;font-weight:650}
+:is(#screen-creator,#screen-freelancer) .ax-setting-row small{display:block;color:var(--text-3);font-size:12px;margin-top:5px;line-height:1.5}
+:is(#screen-creator,#screen-freelancer) .ax-setting-row:hover{background:var(--surface2)}
+:is(#screen-creator,#screen-freelancer) .ax-setting-danger strong{color:var(--red)}
+:is(#screen-creator,#screen-freelancer) .ax-setting-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
