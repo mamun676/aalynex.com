@@ -3,44 +3,55 @@
 //  Yeh file SABSE LAST load honi chahiye.
 // ════════════════════════════════════
 
-/* ── INIT ── */
-window.addEventListener('load', async () => {
-  // ✅ Public profile view: normal app init ko skip karo.
-  // publicProfile.js ka guard route render kar dega (?profile=<id>).
-  if (window.isPublicProfileView) return;
-
-  if (supaClient) {
-    try {
-      const { data: { session } } = await supaClient.auth.getSession();
-      if (session) {
-        const { data: profile } = await supaClient
-          .from('profiles').select(AX_PROFILE_PUBLIC_FIELDS).eq('id', session.user.id).single();
-        if (profile) {
-          let ownPhone = '';
-          try { ownPhone = await axGetOwnPhone(); } catch (e) { console.warn('Own phone unavailable', e); }
-          const u = {
-            id: profile.id,
-            name: profile.name || session.user.email.split('@')[0],
-            email: session.user.email,
-            phone: ownPhone,
-            role: profile.role || 'creator',
-            profession: profile.profession || '',
-            platform: profile.platform || '',
-            avatar: (profile.name || 'U').charAt(0).toUpperCase(),
-            createdAt: new Date(profile.created_at).getTime()
-          };
-          loginSuccess(u);
-          return;
-        }
-      }
-    } catch (e) {}
+/* ── SESSION ENTRY ──
+   Ordinary visits stay on the public landing page. Only an explicit auth
+   action resumes a saved account; the special checkout route is preserved. */
+function axSessionIsInvalid(error) {
+  return !!error && (error.status === 401 || error.status === 403 ||
+    ['session_not_found','refresh_token_not_found','refresh_token_already_used','bad_jwt','user_not_found'].includes(error.code) ||
+    error.name === 'AuthSessionMissingError');
+}
+async function axSavedWorkspaceUser() {
+  if (!supaClient) return null;
+  const { data: sessionData, error: sessionError } = await supaClient.auth.getSession();
+  if (sessionError) {
+    if (axSessionIsInvalid(sessionError)) return null;
+    throw sessionError;
   }
+  const session = sessionData?.session;
+  if (!session) return null;
+  // getUser verifies identity with Auth rather than trusting browser storage.
+  const { data: userData, error: userError } = await supaClient.auth.getUser();
+  if (userError) {
+    if (axSessionIsInvalid(userError)) return null;
+    throw userError;
+  }
+  const user = userData?.user;
+  if (!user || user.id !== session.user?.id || !user.email || !user.email_confirmed_at) return null;
+  const { data: profile, error: profileError } = await supaClient
+    .from('profiles').select(AX_PROFILE_PUBLIC_FIELDS).eq('id', user.id).maybeSingle();
+  if (profileError) throw profileError;
+  if (!profile || profile.id !== user.id || !['creator','freelancer'].includes(profile.role)) return null;
+  let ownPhone = '';
+  try { ownPhone = await axGetOwnPhone(); } catch (_) { /* optional own-phone read */ }
+  return {
+    id: profile.id, name: profile.name || user.email.split('@')[0],
+    email: user.email, phone: ownPhone, role: profile.role,
+    profession: profile.profession || '', platform: profile.platform || '',
+    avatar: (profile.name || 'U').charAt(0).toUpperCase(),
+    createdAt: new Date(profile.created_at).getTime()
+  };
+}
 
-  showScreen('screen-landing');
-  // NOTE: chat auto-scroll chat.js ke renderMsgs/sendMsg me already handle hota hai.
-  // Pehle yahan poore document.body par ek MutationObserver tha (subtree:true) jo
-  // har DOM change + Tawk.to widget ki har animation par fire hota tha -> heavy lag/flicker.
-  // Use hata diya gaya hai.
+// Explicit mobile checkout links keep their original navigation intent.
+// Never initiate a payment here; loginSuccess verifies project ownership.
+window.addEventListener('DOMContentLoaded', () => {
+  if (window.isPublicProfileView) return;
+  const id = new URLSearchParams(window.location.search).get('checkoutProject');
+  if (id && /^[A-Za-z0-9_-]{1,128}$/.test(id) &&
+      document.getElementById('screen-landing')?.classList.contains('active')) {
+    void goAuth('login');
+  }
 });
 
 /* ── LOGO DRAG (share current URL) ── */
