@@ -246,3 +246,52 @@ body:has(#screen-creator.active,#screen-freelancer.active) #modal-inner .btn-pri
 :is(#screen-creator,#screen-freelancer) .ax-setting-row:hover{background:var(--surface2)}
 :is(#screen-creator,#screen-freelancer) .ax-setting-danger strong{color:var(--red)}
 :is(#screen-creator,#screen-freelancer) .ax-setting-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Floating workspace header: stays above the existing independently scrolling
+   dash-main. No changes to drawer, overlay, bottom navigation or page routing. */
+:is(#screen-creator,#screen-freelancer){
+ --ax-workspace-nav-bg:rgba(255,255,255,.96);
+ --ax-workspace-nav-shadow:0 4px 18px rgba(35,30,24,.075);
+}
+[data-theme="dark"] :is(#screen-creator,#screen-freelancer){
+ --ax-workspace-nav-bg:rgba(28,31,34,.96);
+ --ax-workspace-nav-shadow:0 4px 20px rgba(0,0,0,.24);
+}
+:is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav),
+:is(#screen-creator,#screen-freelancer)>nav.scrolled:not(.bottom-nav){
+ position:relative;top:0;z-index:200;flex:0 0 auto;align-self:center;
+ width:calc(100% - 64px);max-width:1280px;height:58px;min-height:58px;
+ margin:14px auto 10px;padding:0 16px;gap:14px;justify-content:flex-start;
+ border:1px solid var(--glass-border);border-radius:15px;
+ background:var(--ax-workspace-nav-bg);box-shadow:var(--ax-workspace-nav-shadow);
+ -webkit-backdrop-filter:blur(16px) saturate(135%);backdrop-filter:blur(16px) saturate(135%);
+}
+:is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav) .logo{margin:0;flex-shrink:0}
+:is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav) .ax-studio-crumb{margin-left:clamp(12px,3vw,44px)}
+:is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav) .nav-right{margin-left:auto;gap:8px;min-width:0}
+:is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav) :is(.hamburger,.theme-toggle){width:34px;height:34px;flex:0 0 34px;border-radius:8px}
+:is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav) .nav-greeting{border-radius:8px}
+@media(max-width:900px){
+ :is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav),
+ :is(#screen-creator,#screen-freelancer)>nav.scrolled:not(.bottom-nav){
+  width:calc(100% - 24px);height:56px;min-height:56px;
+  margin:10px auto 8px;padding:0 12px;gap:9px;border-radius:12px;
+ }
+ :is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav) .ax-studio-crumb{margin-left:10px}
+}
+@media(max-width:560px){
+ :is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav),
+ :is(#screen-creator,#screen-freelancer)>nav.scrolled:not(.bottom-nav){
+  width:calc(100% - 16px);height:54px;min-height:54px;
+  margin:8px auto 8px;padding:0 8px;gap:7px;
+ }
+ :is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav) .nav-right{gap:5px}
+ :is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav) :is(.hamburger,.theme-toggle){width:32px;height:32px;flex-basis:32px}
+}
+@media(max-width:360px){
+ :is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav),
+ :is(#screen-creator,#screen-freelancer)>nav.scrolled:not(.bottom-nav){padding:0 6px;gap:5px}
+ :is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav) .nav-right{gap:4px;flex-shrink:1}
+ :is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav) .nav-greeting{min-width:0;max-width:69px;padding-inline:5px}
+ :is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav) :is(.hamburger,.theme-toggle){width:30px;height:30px;flex-basis:30px}
+}
