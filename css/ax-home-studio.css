@@ -307,3 +307,67 @@
  #screen-landing .ax-home-copy .ax-home-actions{margin-top:23px}
  #screen-landing .ax-home-notes{display:grid;gap:8px;justify-items:center}
 }
+
+/* Floating landing navigation — keep the original links and scroll handler.
+   Sticky rather than fixed keeps the bar in document flow and avoids layout jumps. */
+#screen-landing {
+ --home-nav-bg:rgba(255,255,255,.96);
+ --home-nav-scroll-bg:rgba(255,255,255,.90);
+ --home-nav-shadow:0 4px 18px rgba(35,30,24,.065);
+ --home-nav-scroll-shadow:0 6px 26px rgba(35,30,24,.12);
+}
+[data-theme="dark"] #screen-landing {
+ --home-nav-bg:rgba(28,31,34,.97);
+ --home-nav-scroll-bg:rgba(28,31,34,.92);
+ --home-nav-shadow:0 4px 20px rgba(0,0,0,.22);
+ --home-nav-scroll-shadow:0 8px 30px rgba(0,0,0,.35);
+}
+#screen-landing>nav,#screen-landing>nav.scrolled{
+ position:sticky;top:14px;z-index:200;align-self:center;flex-shrink:0;
+ width:calc(100% - 64px);max-width:1280px;height:58px;min-height:58px;
+ margin:14px auto 10px;padding:0 16px;gap:14px;
+ border:1px solid var(--glass-border);border-radius:15px;
+ background:var(--home-nav-bg);box-shadow:var(--home-nav-shadow);
+ -webkit-backdrop-filter:blur(16px) saturate(135%);backdrop-filter:blur(16px) saturate(135%);
+ transition:max-width .24s ease,background .24s ease,box-shadow .24s ease,border-color .24s ease;
+}
+#screen-landing>nav.scrolled{
+ max-width:1240px;background:var(--home-nav-scroll-bg);
+ border-color:var(--glass-border-strong);box-shadow:var(--home-nav-scroll-shadow);
+}
+#screen-landing>nav .nav-link:hover{background:var(--bg2);color:var(--text)}
+#screen-landing>nav .nav-right{gap:8px}
+#screen-landing>nav .nav-right .btn{min-height:36px;padding:7px 13px;border-radius:8px}
+#screen-landing>nav .theme-toggle{width:34px;height:34px;border-radius:8px}
+#screen-landing>nav .nav-center .nav-link{padding:8px 10px}
+#screen-landing :is(.how-section,.why-section,.faq-section,.ax-home-feature-section,.ax-home-hero){scroll-margin-top:92px}
+@media(max-width:1100px){
+ #screen-landing>nav,#screen-landing>nav.scrolled{width:calc(100% - 36px);padding:0 12px;gap:8px}
+ #screen-landing>nav .nav-center .nav-link{padding:8px 6px;font-size:12px}
+ #screen-landing>nav .nav-right .btn{padding-inline:10px}
+}
+@media(max-width:900px){
+ #screen-landing>nav,#screen-landing>nav.scrolled{
+  width:calc(100% - 24px);top:10px;margin:10px auto 8px;
+  height:56px;min-height:56px;padding:0 12px;border-radius:12px;
+ }
+ #screen-landing>nav .nav-center{
+  top:calc(100% + 8px);left:0;right:0;max-height:calc(100dvh - 90px);
+  overflow-y:auto;border:1px solid var(--glass-border);border-radius:12px;
+  background:var(--surface);box-shadow:var(--home-nav-scroll-shadow);
+ }
+ #screen-landing>nav .nav-center .nav-link{padding:12px;font-size:14px}
+ #screen-landing :is(.how-section,.why-section,.faq-section,.ax-home-feature-section,.ax-home-hero){scroll-margin-top:82px}
+}
+@media(max-width:560px){
+ #screen-landing>nav,#screen-landing>nav.scrolled{width:calc(100% - 16px);padding:0 8px;gap:5px;top:8px;margin-top:8px;height:54px;min-height:54px}
+ #screen-landing>nav .nav-right{gap:4px}
+ #screen-landing>nav .nav-right .btn{min-height:32px;padding:5px 7px;border-radius:6px}
+ #screen-landing>nav .theme-toggle{width:32px;height:32px}
+}
+@media(max-width:350px){
+ #screen-landing>nav,#screen-landing>nav.scrolled{padding:0 6px;gap:3px}
+ #screen-landing>nav .nav-right{gap:3px}
+ #screen-landing>nav .nav-right .btn{padding-inline:5px}
+ #screen-landing>nav .ax-home-menu,#screen-landing>nav .theme-toggle{width:29px;height:29px}
+}
