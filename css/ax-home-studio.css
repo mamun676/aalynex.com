@@ -438,18 +438,18 @@
 }
 @media(max-width:1119px){#screen-landing .ax-role-art{display:none}}
 #screen-landing .how-section .section-heading em,#screen-landing .why-section .section-heading em{color:var(--accent)}
-#screen-landing .how-section .section-heading,#screen-landing .why-section .section-heading{display:flex;align-items:center;justify-content:center;gap:0}
-#screen-landing .how-section .section-heading em,#screen-landing .why-section .section-heading em{margin-inline:.21em}
+#screen-landing .how-section .section-heading,#screen-landing .why-section .section-heading{display:block;text-align:center}
+#screen-landing .how-section .section-heading em,#screen-landing .why-section .section-heading em{margin-inline:0}
 #screen-landing .how-section .section-heading::before,#screen-landing .how-section .section-heading::after,
 #screen-landing .why-section .section-heading::before,#screen-landing .why-section .section-heading::after{
- content:"";width:clamp(14px,3.6vw,52px);height:1px;flex:none;background:var(--accent);opacity:.65;
+ content:"";display:inline-block;vertical-align:middle;width:clamp(14px,3.6vw,52px);height:1px;background:var(--accent);opacity:.65;
 }
 #screen-landing .how-section .section-heading::before,#screen-landing .why-section .section-heading::before{margin-right:18px}
 #screen-landing .how-section .section-heading::after,#screen-landing .why-section .section-heading::after{margin-left:18px}
 #screen-landing .how-section,#screen-landing .ax-home-feature-section{
  background:radial-gradient(ellipse at 0% 100%,var(--home-halo2),transparent 55%),var(--bg2);
 }
-#screen-landing .how-cards{gap:40px;margin-top:16px}
+#screen-landing .how-cards{gap:40px;margin-top:24px}
 #screen-landing .how-card{
  display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto 1fr;
  column-gap:16px;row-gap:0;align-content:start;align-items:start;
@@ -457,8 +457,8 @@
 }
 #screen-landing .how-card::before{content:none}
 #screen-landing .how-card-num{
- grid-column:1;grid-row:1;position:absolute;top:-13px;left:17px;display:inline-flex;
- align-items:center;justify-content:center;min-width:37px;height:27px;margin:0;padding:0 8px;
+ grid-area:auto;position:absolute;top:-13px;left:17px;right:auto;bottom:auto;display:inline-flex;
+ align-items:center;justify-content:center;width:38px;min-width:38px;max-width:38px;height:27px;box-sizing:border-box;margin:0;padding:0;z-index:2;
  font-variant-numeric:tabular-nums;border:1px solid var(--ax-card-line);border-radius:8px;
  background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:750;
 }
@@ -542,7 +542,7 @@
  #screen-landing .ax-home-feature-grid h3{grid-column:2;grid-row:2;margin:7px 0}
  #screen-landing .ax-home-feature-grid p{grid-column:2;grid-row:3}
  #screen-landing .why-icon-wrap{width:44px;height:44px}
- #screen-landing .how-card-num{grid-column:1;grid-row:1}
+ #screen-landing .how-card-num{grid-area:auto}
  #screen-landing .how-section .section-heading::before,#screen-landing .how-section .section-heading::after,
  #screen-landing .why-section .section-heading::before,#screen-landing .why-section .section-heading::after{display:none}
  #screen-landing .how-section .section-heading,#screen-landing .why-section .section-heading{display:block}
