@@ -260,8 +260,8 @@ body:has(#screen-creator.active,#screen-freelancer.active) #modal-inner .btn-pri
 :is(#screen-creator,#screen-freelancer)>nav:not(.bottom-nav),
 :is(#screen-creator,#screen-freelancer)>nav.scrolled:not(.bottom-nav){
  position:relative;top:0;z-index:200;flex:0 0 auto;align-self:center;
- width:calc(100% - 64px);max-width:1280px;height:58px;min-height:58px;
- margin:14px auto 10px;padding:0 16px;gap:14px;justify-content:flex-start;
+ width:calc(100% - 32px);max-width:none;height:58px;min-height:58px;
+ margin:10px auto 10px;padding:0 16px;gap:14px;justify-content:flex-start;
  border:1px solid var(--glass-border);border-radius:15px;
  background:var(--ax-workspace-nav-bg);box-shadow:var(--ax-workspace-nav-shadow);
  -webkit-backdrop-filter:blur(16px) saturate(135%);backdrop-filter:blur(16px) saturate(135%);
