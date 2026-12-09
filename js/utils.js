@@ -180,7 +180,7 @@ function showScreen(id) {
   else if (id === 'screen-creator')     _pushNav({ view: 'creator',    page: (typeof currentCreatorPage   !== 'undefined' ? currentCreatorPage   : 'home') });
   else if (id === 'screen-freelancer')  _pushNav({ view: 'freelancer',  page: (typeof currentFreelancerPage !== 'undefined' ? currentFreelancerPage : 'home') });
 }
-/* Clicking the Aalynex logo or name anywhere on the site lands on the first
+/* Clicking the public Aalynex logo or name lands on the first
    (landing) page, scrolled to the top. Every close/reset step is wrapped in
    try/catch because this also fires from screens where those elements do not
    exist (for example the shared public-profile page). */
@@ -201,11 +201,36 @@ function goHome(e) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
   return false;
 }
+/* A workspace logo returns to its own Overview using the normal page router. */
+function goWorkspaceHome(e, role) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  if (role !== 'creator' && role !== 'freelancer') return false;
+  const screen = document.getElementById('screen-' + role);
+  if (!screen || !screen.classList.contains('active') ||
+      typeof CU === 'undefined' || !CU || CU.role !== role) return false;
+  const p = role === 'creator' ? 'c' : 'f';
+  const home = screen.querySelector('.nav-item[data-page="home"]');
+  if (role === 'creator') cPage('home', home);
+  else fPage('home', home);
+  const bottomHomeAction = p + "PageMobile('home',this)";
+  screen.querySelectorAll('.bottom-nav .bn-item').forEach(item => {
+    item.classList.toggle('active', item.getAttribute('onclick') === bottomHomeAction);
+  });
+  const main = document.getElementById(p + '-main');
+  if (main) main.scrollTo({ top: 0, behavior: 'instant' });
+  return false;
+}
 // keyboard parity: the lockups are role="link" tabindex="0", so Enter/Space act like a click
 document.addEventListener('keydown', function (e) {
   if (e.key !== 'Enter' && e.key !== ' ') return;
   var el = document.activeElement;
-  if (el && el.classList && el.classList.contains('logo-home')) goHome(e);
+  if (el && el.classList && el.classList.contains('logo-home')) {
+    if (el.hasAttribute('data-workspace-home')) {
+      e.preventDefault();
+      e.stopPropagation();
+      el.click();
+    } else goHome(e);
+  }
 });
 function goAuth(tab, role) {
   // raise the curtain on the click itself so the Aalynex lockup is the
