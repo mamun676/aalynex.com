@@ -371,3 +371,180 @@
  #screen-landing>nav .nav-right .btn{padding-inline:5px}
  #screen-landing>nav .ax-home-menu,#screen-landing>nav .theme-toggle{width:29px;height:29px}
 }
+
+/* Studio card collection — isolated to the public landing page. */
+#screen-landing{
+ --ax-card-bg:#fffdfa;--ax-card-edge:#e5dbd3;--ax-card-warm:#f9ece3;
+ --ax-card-shadow:0 8px 24px rgba(60,39,26,.065);
+ --ax-card-hover:0 12px 30px rgba(60,39,26,.105);
+ --ax-card-line:rgba(181,76,39,.16);
+}
+[data-theme="dark"] #screen-landing{
+ --ax-card-bg:#1d2023;--ax-card-edge:#393b3e;--ax-card-warm:#30251f;
+ --ax-card-shadow:0 8px 24px rgba(0,0,0,.18);
+ --ax-card-hover:0 12px 30px rgba(0,0,0,.28);
+ --ax-card-line:rgba(237,149,111,.17);
+}
+#screen-landing :is(.role-cards,.how-cards,.why-cards,.ax-home-feature-grid){
+ background:transparent;border:0;border-radius:0;overflow:visible;gap:18px;
+}
+#screen-landing :is(.role-card,.how-card,.why-card,.ax-home-feature-grid article){
+ position:relative;isolation:isolate;min-width:0;
+ border:1px solid var(--ax-card-edge);border-radius:16px;
+ background:var(--ax-card-bg);box-shadow:var(--ax-card-shadow);
+ text-align:left;transition:box-shadow .22s ease,border-color .22s ease,transform .22s ease;
+}
+#screen-landing :is(.role-card,.how-card,.why-card,.ax-home-feature-grid article):last-child,
+#screen-landing .ax-home-feature-grid article:nth-child(3n),
+#screen-landing .ax-home-feature-grid article:nth-child(n+4){border:1px solid var(--ax-card-edge)}
+#screen-landing .role-cards{gap:24px}
+#screen-landing .role-card{
+ display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;
+ align-content:start;align-items:start;column-gap:15px;row-gap:0;
+ padding:30px;overflow:hidden;min-height:280px;
+}
+#screen-landing .role-card.cc{
+ background:radial-gradient(ellipse at 100% 100%,var(--ax-card-warm),transparent 70%),var(--ax-card-bg);
+}
+#screen-landing .role-card.fc{
+ --ax-card-edge:#4c403b;--text:#f4f1ee;--text-2:#d7d0cb;--text-3:#c2b9b1;
+ color:#f4f1ee;background:radial-gradient(ellipse at 100% 100%,#71442e 0%,#3b302b 36%,transparent 72%),#292b2d;
+}
+[data-theme="dark"] #screen-landing .role-card.cc{
+ background:radial-gradient(ellipse at 100% 100%,#4c3022 0%,transparent 74%),#252321;
+}
+#screen-landing .role-card .role-icon-wrap{
+ grid-column:1;grid-row:1/3;margin:0;width:48px;height:48px;
+ border-radius:12px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--ax-card-line);
+ box-shadow:none;display:flex;align-items:center;justify-content:center;
+}
+#screen-landing .role-card.fc .role-icon-wrap{background:#4a3429;color:#f4ac82;border-color:#71503e}
+#screen-landing .role-card h3{grid-column:2;grid-row:1;margin:0 0 6px;font-family:inherit;font-size:26px;line-height:1.2;letter-spacing:-.035em}
+#screen-landing .role-card p{grid-column:2;grid-row:2;margin:0;line-height:1.55}
+#screen-landing .role-card ul{grid-column:1/-1;grid-row:3/5;margin:22px 0;gap:9px;align-self:start}
+#screen-landing .role-card li{line-height:1.55}
+#screen-landing .role-card .ax-home-role-link{
+ grid-column:1/-1;grid-row:5;display:inline-flex;align-items:center;justify-content:center;justify-self:start;
+ min-height:41px;padding:10px 15px;border-radius:8px;background:var(--home-action);color:var(--home-on-action);
+ font-weight:650;font-size:13px;line-height:1.35;border:1px solid var(--home-action);
+}
+#screen-landing .role-card.fc .ax-home-role-link{color:#f5c4a9;background:rgba(237,149,111,.07);border-color:#ab775d}
+#screen-landing .ax-role-art{display:block;position:absolute;right:15px;bottom:20px;width:32%;max-width:210px;height:auto;color:var(--accent);pointer-events:none;z-index:-1}
+#screen-landing .role-card.fc .ax-role-art{color:#ed956f}
+@media(min-width:1120px){
+ #screen-landing .role-card{grid-template-columns:48px minmax(0,1fr) 30%;column-gap:15px}
+ #screen-landing .role-card ul,#screen-landing .role-card .ax-home-role-link{grid-column:1/3}
+ #screen-landing .role-card h3,#screen-landing .role-card p{grid-column:2}
+}
+@media(max-width:1119px){#screen-landing .ax-role-art{display:none}}
+#screen-landing .how-section .section-heading em,#screen-landing .why-section .section-heading em{color:var(--accent)}
+#screen-landing .how-section .section-heading,#screen-landing .why-section .section-heading{display:flex;align-items:center;justify-content:center;gap:0}
+#screen-landing .how-section .section-heading em,#screen-landing .why-section .section-heading em{margin-inline:.21em}
+#screen-landing .how-section .section-heading::before,#screen-landing .how-section .section-heading::after,
+#screen-landing .why-section .section-heading::before,#screen-landing .why-section .section-heading::after{
+ content:"";width:clamp(14px,3.6vw,52px);height:1px;flex:none;background:var(--accent);opacity:.65;
+}
+#screen-landing .how-section .section-heading::before,#screen-landing .why-section .section-heading::before{margin-right:18px}
+#screen-landing .how-section .section-heading::after,#screen-landing .why-section .section-heading::after{margin-left:18px}
+#screen-landing .how-section,#screen-landing .ax-home-feature-section{
+ background:radial-gradient(ellipse at 0% 100%,var(--home-halo2),transparent 55%),var(--bg2);
+}
+#screen-landing .how-cards{gap:40px;margin-top:16px}
+#screen-landing .how-card{
+ display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto 1fr;
+ column-gap:16px;row-gap:0;align-content:start;align-items:start;
+ padding:27px 22px 24px;overflow:visible;min-height:158px;transform:none;
+}
+#screen-landing .how-card::before{content:none}
+#screen-landing .how-card-num{
+ grid-column:1;grid-row:1;position:absolute;top:-13px;left:17px;display:inline-flex;
+ align-items:center;justify-content:center;min-width:37px;height:27px;margin:0;padding:0 8px;
+ font-variant-numeric:tabular-nums;border:1px solid var(--ax-card-line);border-radius:8px;
+ background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:750;
+}
+#screen-landing .how-card-num::before{content:"0"}
+#screen-landing .how-card-icon-wrap{
+ grid-column:1;grid-row:2/4;width:52px;height:52px;display:flex;align-items:center;justify-content:center;
+ margin:0;border-radius:13px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--ax-card-line);box-shadow:none;
+}
+#screen-landing .how-card-step{grid-column:2;grid-row:2;font-size:19px;font-family:inherit;font-weight:700;margin:2px 0 6px;line-height:1.3}
+#screen-landing .how-card-sub{grid-column:2;grid-row:3;font-size:14px;line-height:1.6}
+#screen-landing .how-card:not(:last-child)::after{
+ content:"\2192";display:flex;align-items:center;justify-content:center;position:absolute;
+ right:-36px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;
+ background:var(--accent-soft);border:1px solid var(--ax-card-line);color:var(--accent);font-size:18px;font-weight:600;pointer-events:none;
+}
+#screen-landing .why-card{
+ display:grid;grid-template-columns:48px minmax(0,1fr);align-items:start;gap:15px;
+ padding:25px 22px;min-height:144px;overflow:hidden;transform:none;
+}
+#screen-landing .why-card::after{display:none}
+#screen-landing .why-icon-wrap{
+ display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin:0;
+ border-radius:12px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--ax-card-line);box-shadow:none;
+}
+#screen-landing :is(.why-icon-wrap,.how-card-icon-wrap,.role-icon-wrap) svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#screen-landing .why-card-title{font-family:inherit;font-weight:700;font-size:18px;line-height:1.3;margin:2px 0 6px}
+#screen-landing .why-card-desc{font-size:14px;line-height:1.6}
+#screen-landing .ax-home-feature-grid{gap:18px}
+#screen-landing .ax-home-feature-grid article{
+ display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:14px;align-content:start;align-items:start;
+ padding:24px;min-height:170px;overflow:hidden;
+}
+#screen-landing .ax-feature-card-icon{
+ grid-column:1;grid-row:1/4;display:flex;align-items:center;justify-content:center;
+ width:44px;height:44px;border-radius:11px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--ax-card-line);
+}
+#screen-landing .ax-feature-card-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#screen-landing .ax-home-feature-grid article>span{grid-column:2;grid-row:1;margin:1px 0 0}
+#screen-landing .ax-home-feature-grid h3{grid-column:2;grid-row:2;font-family:inherit;font-size:21px;margin:8px 0}
+#screen-landing .ax-home-feature-grid p{grid-column:2;grid-row:3;font-size:14px;line-height:1.6}
+#screen-landing .ax-home-feature-grid article:nth-child(3){
+ background:radial-gradient(ellipse at 100% 100%,var(--ax-card-warm),transparent 76%),var(--ax-card-bg);
+ border-color:var(--ax-card-line);
+}
+@media(hover:hover) and (pointer:fine){
+ #screen-landing :is(.role-card.cc,.role-card.fc,.how-card,.why-card,.ax-home-feature-grid article):hover{
+  transform:translateY(-3px);border-color:var(--accent);box-shadow:var(--ax-card-hover);
+ }
+}
+#screen-landing .role-card:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+@media(max-width:1000px){
+ #screen-landing .how-cards{gap:18px}
+ #screen-landing .how-card:not(:last-child)::after{display:none}
+ #screen-landing .how-card,#screen-landing .why-card,#screen-landing .ax-home-feature-grid article{padding:22px 16px;grid-template-columns:1fr;gap:8px}
+ #screen-landing .how-card-icon-wrap,#screen-landing .how-card-step,#screen-landing .how-card-sub,
+ #screen-landing .ax-feature-card-icon,#screen-landing .ax-home-feature-grid article>span,
+ #screen-landing .ax-home-feature-grid h3,#screen-landing .ax-home-feature-grid p{grid-column:1;grid-row:auto}
+ #screen-landing .how-card-icon-wrap{margin-top:5px}
+ #screen-landing .why-card{gap:12px}
+ #screen-landing .ax-home-feature-grid h3{margin:0}
+}
+@media(max-width:760px){
+ #screen-landing .role-cards{grid-template-columns:1fr}
+ #screen-landing .ax-home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #screen-landing .role-card{min-height:0}
+}
+@media(max-width:560px){
+ #screen-landing :is(.role-cards,.how-cards,.why-cards,.ax-home-feature-grid){grid-template-columns:minmax(0,1fr);gap:16px}
+ #screen-landing :is(.role-card,.how-card,.why-card,.ax-home-feature-grid article),
+ #screen-landing :is(.role-card,.how-card,.why-card,.ax-home-feature-grid article):last-child{
+  padding:23px;border:1px solid var(--ax-card-edge)!important;border-radius:14px;
+ }
+ #screen-landing .role-card h3{font-size:23px}
+ #screen-landing .role-card{grid-template-columns:44px minmax(0,1fr);gap:0 12px}
+ #screen-landing .role-card .role-icon-wrap{width:44px;height:44px}
+ #screen-landing .how-card,#screen-landing .why-card,#screen-landing .ax-home-feature-grid article{grid-template-columns:44px minmax(0,1fr);gap:0 13px;min-height:0}
+ #screen-landing .how-cards{gap:25px}
+ #screen-landing .how-card-icon-wrap,#screen-landing .ax-feature-card-icon{grid-column:1;grid-row:1/4;width:44px;height:44px}
+ #screen-landing .how-card-step,#screen-landing .ax-home-feature-grid article>span{grid-column:2;grid-row:1}
+ #screen-landing .how-card-sub{grid-column:2;grid-row:2}
+ #screen-landing .ax-home-feature-grid h3{grid-column:2;grid-row:2;margin:7px 0}
+ #screen-landing .ax-home-feature-grid p{grid-column:2;grid-row:3}
+ #screen-landing .why-icon-wrap{width:44px;height:44px}
+ #screen-landing .how-card-num{grid-column:1;grid-row:1}
+ #screen-landing .how-section .section-heading::before,#screen-landing .how-section .section-heading::after,
+ #screen-landing .why-section .section-heading::before,#screen-landing .why-section .section-heading::after{display:none}
+ #screen-landing .how-section .section-heading,#screen-landing .why-section .section-heading{display:block}
+ #screen-landing .how-section .section-heading em,#screen-landing .why-section .section-heading em{margin-inline:0}
+}
