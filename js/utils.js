@@ -160,7 +160,7 @@ window.addEventListener('offline', function () {
   if (el && !el.classList.contains('splash-hide')) el.classList.add('is-offline');
 });
 
-function showScreen(id) {
+function showScreen(id, skipSplash = false) {
   var prev = document.querySelector('.screen.active');
   var fromAuth = prev && prev.id === 'screen-auth';
   var toDash = (id === 'screen-creator' || id === 'screen-freelancer');
@@ -170,11 +170,11 @@ function showScreen(id) {
   // Sign Up, and landing on a dashboard after logging in.
   var curtain = (id === 'screen-auth' && !fromAuth) ? 700
                : (fromAuth && toDash) ? 1400 : 0;
-  if (curtain) showSplash();
+  if (curtain && !skipSplash && !_axAuthEntryPending) showSplash();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   window.scrollTo(0, 0);
-  if (curtain) hideSplash(curtain);
+  if (curtain && !skipSplash && !_axAuthEntryPending) hideSplash(curtain);
   if (id === 'screen-landing')          _pushNav({ view: 'landing' });
   else if (id === 'screen-auth')        _pushNav({ view: 'auth' });
   else if (id === 'screen-creator')     _pushNav({ view: 'creator',    page: (typeof currentCreatorPage   !== 'undefined' ? currentCreatorPage   : 'home') });
@@ -232,13 +232,52 @@ document.addEventListener('keydown', function (e) {
     } else goHome(e);
   }
 });
-function goAuth(tab, role) {
-  // raise the curtain on the click itself so the Aalynex lockup is the
-  // FIRST thing seen, then build the login/signup screen behind it
+let _axAuthEntryPending = false;
+async function goAuth(tab, role) {
+  if (_axAuthEntryPending) return;
+  _axAuthEntryPending = true;
   showSplash();
-  showScreen('screen-auth');
-  switchTab(tab);
-  if (role) { tab === 'signup' ? setSRole(role) : setLRole(role); }
+  let enteringWorkspace = false;
+  try {
+    const u = await axSavedWorkspaceUser();
+    if (u) {
+      enteringWorkspace = true;
+      // A reopened workspace starts at Overview, even after browser back.
+      const p = u.role === 'creator' ? 'c' : 'f';
+      if (p === 'c') currentCreatorPage = 'home';
+      else currentFreelancerPage = 'home';
+      const screen = document.getElementById('screen-' + u.role);
+      screen.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === 'home'));
+      screen.querySelectorAll('.bottom-nav .bn-item').forEach(n => n.classList.toggle('active', n.getAttribute('onclick') === p + "PageMobile('home',this)"));
+      closeSidebar(u.role);
+      await loginSuccess(u);
+      const main = document.getElementById(p + '-main');
+      if (main) main.scrollTop = 0;
+    } else {
+      // Logged out / expired session: keep the exact requested form and role.
+      showScreen('screen-auth', true);
+      switchTab(tab);
+      if (role) { tab === 'signup' ? setSRole(role) : setLRole(role); }
+    }
+    // If a slow request succeeded after the retry panel appeared, reveal the
+    // ready destination, not a stale offline screen.
+    _splashEl()?.classList.remove('is-offline');
+    hideSplash(700);
+  } catch (_) {
+    if (enteringWorkspace) {
+      // Clear partial in-memory workspace state, not the saved Auth session.
+      ++window._accountSessionEpoch;
+      cleanupAccountRealtime();
+      resetPremiumSession();
+      CU = null; activeManageProjectId = null; currentChatUserId = null;
+      DB.logout();
+      showScreen('screen-landing', true);
+    }
+    if (window._splashOffTimer) { clearTimeout(window._splashOffTimer); window._splashOffTimer = null; }
+    _splashEl()?.classList.add('is-offline');
+  } finally {
+    _axAuthEntryPending = false;
+  }
 }
 function toggleSidebar(role) {
   const p = role[0];
