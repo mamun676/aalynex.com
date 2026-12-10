@@ -67,6 +67,15 @@ BEGIN
     RETURN NEW;
   END IF;
 
+  -- The existing axv8_decline_project_invite RPC removes only the caller's
+  -- invitation. Preserve that mobile workflow without permitting other edits.
+  IF OLD.freelancer_id IS NULL AND OLD.status = 'open'
+     AND actor::text = ANY(OLD.invited_freelancers)
+     AND NEW.invited_freelancers IS NOT DISTINCT FROM array_remove(OLD.invited_freelancers, actor::text)
+     AND (to_jsonb(NEW) - 'invited_freelancers')
+         IS NOT DISTINCT FROM (to_jsonb(OLD) - 'invited_freelancers')
+  THEN RETURN NEW; END IF;
+
   -- Private invitation or verified Open Market claim: only assignment/status.
   -- Existing RLS and the market RPC still decide which row may be claimed.
   IF OLD.freelancer_id IS NULL AND OLD.status = 'open'

@@ -26,6 +26,7 @@ BEGIN
   INSERT INTO ax_phase1_fixture(id,creator_id,freelancer_id,status,invited_freelancers,open_market,market_ready,budget,title)
   VALUES ('assigned',owner_id,editor_id,'ongoing',ARRAY[editor_id::text],false,false,100,'Fixture'),
          ('invite',owner_id,NULL,'open',ARRAY[editor_id::text],false,false,100,'Fixture'),
+         ('decline',owner_id,NULL,'open',ARRAY[editor_id::text,other_id::text],false,false,100,'Fixture'),
          ('market',owner_id,NULL,'open',ARRAY[]::text[],true,true,100,'Fixture'),
          ('unready',owner_id,NULL,'open',ARRAY[]::text[],true,false,100,'Fixture');
 
@@ -55,6 +56,15 @@ BEGIN
     EXCEPTION WHEN insufficient_privilege THEN NULL;
     END;
   END LOOP;
+
+  BEGIN
+    UPDATE ax_phase1_fixture SET invited_freelancers=ARRAY[]::text[] WHERE id='decline';
+    RAISE EXCEPTION 'Expected denial of removal of another invitee';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  UPDATE ax_phase1_fixture SET invited_freelancers=array_remove(invited_freelancers,editor_id::text) WHERE id='decline';
+  GET DIAGNOSTICS affected=ROW_COUNT;
+  IF affected<>1 THEN RAISE EXCEPTION 'Expected allowed own-invite decline'; END IF;
 
   UPDATE ax_phase1_fixture SET freelancer_id=editor_id,status='ongoing' WHERE id='invite';
   GET DIAGNOSTICS affected=ROW_COUNT;
