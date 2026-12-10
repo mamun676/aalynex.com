@@ -27,12 +27,13 @@ function fixture(options={}) {
  fields.get('login-btn').innerHTML='Login';
  fields.get('su-terms').checked=true;
  const state={calls,toasts,fields,users,loggedIn:null,modal:null,signedOut:[],screen:null};
+ let verifiedEmail=fields.get('su-email').value.toLowerCase();
  const auth={
   signInWithOtp:async args=>{calls.push({op:'otp',args});return{error:options.otpError?{message:'rate limited'}:null};},
-  verifyOtp:async args=>{calls.push({op:'verify',args});return options.verifyError?{data:{user:null},error:{message:'Invalid code'}}:
-    {data:{user:{id:ME,email:fields.get('su-email').value.toLowerCase()}},error:null};},
-  getUser:async()=>{calls.push({op:'getUser'});return{data:{user:{id:options.wrongUser?'another-id':ME,email:fields.get('su-email').value.toLowerCase()}},error:null};},
-  updateUser:async args=>{calls.push({op:'updateUser',args});return{error:options.updateError?{message:'Password service offline'}:null};},
+  verifyOtp:async args=>{calls.push({op:'verify',args});verifiedEmail=args.email.toLowerCase();return options.verifyError?{data:{user:null},error:{message:'Invalid code'}}:
+    {data:{user:{id:ME,email:options.wrongOtpEmail?'other@example.com':verifiedEmail}},error:null};},
+  getUser:async()=>{calls.push({op:'getUser'});return{data:{user:{id:options.wrongUser?'another-id':ME,email:options.wrongCurrentEmail?'other@example.com':verifiedEmail}},error:null};},
+  updateUser:async args=>{calls.push({op:'updateUser',args});return{error:options.weakOnce&&calls.filter(c=>c.op==='updateUser').length===1?{code:'weak_password'}:options.updateError?{message:'Password service offline'}:null};},
   signOut:async args=>{state.signedOut.push(args);return{error:options.signoutError?{message:'failed'}:null};},
   signInWithPassword:async args=>{calls.push({op:'passwordLogin',args});return{data:{user:{id:ME,email:'person@example.com',email_confirmed_at:'2026-11-18'}},error:null};}
  };
@@ -255,4 +256,43 @@ test('forgot-password code resend uses existing-only OTP and 60-second cooldown'
 test('SQL also rejects new arbitrary role names before profiles can be created',()=>{
   assert.match(sql,/ax_auth_profile_allowed_roles_chk/);
   assert.match(sql,/role IS NOT NULL AND role IN \('creator','freelancer'\)/);
+});
+
+function makeReset(f) {
+ const start=source.indexOf('async function doResetVerifyOTP()');
+ return new Function('deps',"with(deps){let _resetEmail='person@example.com';"+source.slice(start)+"\nreturn doResetVerifyOTP;}")(f.deps);
+}
+test('reset rejects mismatched OTP identity or current server-side account',async()=>{
+ for(const opts of [{wrongUser:true},{wrongOtpEmail:true},{wrongCurrentEmail:true}]){
+  const f=fixture(opts);await makeReset(f)();
+  assert.equal(count(f,'updateUser'),0);assert.match(f.fields.get('reset-err').textContent,/Session verification failed/);
+ }
+});
+test('duplicate reset clicks verify and update only once',async()=>{
+ const f=fixture(),reset=makeReset(f);await Promise.all([reset(),reset()]);
+ assert.equal(count(f,'verify'),1);assert.equal(count(f,'updateUser'),1);
+ assert.equal(f.fields.get('reset-pw').value,'');assert.equal(f.fields.get('reset-pw2').value,'');
+ assert.equal(f.fields.get('reset-otp').value,'');
+});
+test('reset sign-out failure is reported without success toast',async()=>{
+ const f=fixture({signoutError:true});await makeReset(f)();
+ assert.equal(count(f,'updateUser'),1);assert.match(f.fields.get('reset-err').textContent,/sign-out could not be confirmed/);
+ assert.equal(f.state.toasts.length,0);assert.equal(f.fields.get('modal-confirm').disabled,false);
+});
+test('weak reset password rejected by server requires new code and safe error',async()=>{
+ const f=fixture({weakOnce:true});await makeReset(f)();
+ assert.match(f.fields.get('reset-err').textContent,/stronger, unique password/);
+ assert.equal(f.fields.get('reset-otp').value,'');assert.equal(f.state.toasts.length,0);
+});
+test('signup can retry a server-rejected password using newly confirmed fields',async()=>{
+ const f=fixture({weakOnce:true});await f.funcs.doSignup();await f.funcs.doSignupVerifyOTP();
+ assert.equal(count(f,'profileInsert'),0);assert.match(f.fields.get('signup-err').textContent,/stronger, unique password/);
+ f.fields.get('su-pw').value='DifferentSecure123';f.fields.get('su-pw2').value='DifferentSecure123';
+ await f.funcs.doSignupVerifyOTP();
+ assert.equal(count(f,'verify'),1);assert.equal(count(f,'profileInsert'),1);
+ assert.equal(f.state.calls.filter(c=>c.op==='updateUser').at(-1).args.password,'DifferentSecure123');
+});
+test('duplicate signup submission requests only one OTP',async()=>{
+ const f=fixture();await Promise.all([f.funcs.doSignup(),f.funcs.doSignup()]);
+ assert.equal(count(f,'otp'),1);
 });
