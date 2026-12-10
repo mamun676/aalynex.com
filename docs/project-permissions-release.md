@@ -6,6 +6,7 @@ Base: upstream main 4300ea0. Live schema inspection found 0 mismatched attachmen
 - Restrictive INSERT policy for projects: authenticated actor must own the new project, even if another permissive INSERT policy allows it.
 - Restrictive INSERT/DELETE policies for attachments: both attachment owner and referenced project owner must match the actor. Existing SELECT policy is unchanged.
 - Participant UPDATE trigger: an unassigned freelancer may only claim an eligible open project by changing assignment and status. Existing market RPC remains responsible for atomic first acceptance and Premium eligibility. Assigned freelancers may only change legacy negotiation budget/deadline and delivery flag. Creator/admin and trusted service paths retain existing capabilities; existing settlement triggers still apply.
+- Restrictive UPDATE compatibility: the existing `projects_open_market_creator_update` policy requires the creator on every direct update, even for assigned freelancers or private invite acceptance. A read-only production simulation confirmed that an assigned freelancer can read their project but fails this owner gate. The staged SQL changes that policy only alongside the participant field guard; the creator-side Open Market role restriction and original permissive policies remain in effect. Direct Open Market claiming stays outside this allowance and uses the existing RPC. Test both direct invite acceptance and assigned delivery/negotiation with authenticated JWTs, not only temporary trigger fixtures. This is not yet a deployed fix.
 - No frontend or live database changes in this branch. Budget/deadline mutual consent, creator reassignment/status constraints, and server media signer access are deferred until their full workflows are verified; do not claim these are fixed.
 
 ## Release gates
@@ -25,6 +26,16 @@ Base: upstream main 4300ea0. Live schema inspection found 0 mismatched attachmen
 Remove only this change (do not remove existing guards):
 ```sql
 BEGIN;
+-- Restore the exact audited restrictive gate before removing the new field guard.
+ALTER POLICY projects_open_market_creator_update ON public.projects
+USING ((SELECT auth.uid()) = creator_id)
+WITH CHECK (
+  (SELECT auth.uid()) = creator_id
+  AND (open_market IS FALSE OR EXISTS (
+    SELECT 1 FROM public.profiles pf
+    WHERE pf.id = projects.creator_id AND pf.role = 'creator'
+  ))
+);
 DROP TRIGGER IF EXISTS ax_phase1_project_participant_update ON public.projects;
 DROP FUNCTION IF EXISTS public.ax_phase1_guard_project_participant_update();
 DROP POLICY IF EXISTS ax_phase1_attachment_delete_owner ON public.project_attachments;
