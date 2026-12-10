@@ -102,4 +102,39 @@ FOR EACH ROW EXECUTE FUNCTION public.ax_phase1_guard_project_participant_update(
 
 REVOKE ALL ON FUNCTION public.ax_phase1_guard_project_participant_update() FROM PUBLIC, anon, authenticated;
 
+-- The existing RESTRICTIVE update policy requires the creator for EVERY
+-- update, intersecting even with the invited/assigned freelancer policies.
+-- Restore the intended direct invitation acceptance and assigned delivery/
+-- negotiation paths, but only together with the field guard above.
+-- The existing permissive policies still have to pass.
+ALTER POLICY projects_open_market_creator_update ON public.projects
+USING (
+  creator_id = (SELECT auth.uid())
+  OR (
+    freelancer_id = (SELECT auth.uid())
+    AND EXISTS (SELECT 1 FROM public.profiles pf
+      WHERE pf.id = (SELECT auth.uid()) AND pf.role = 'freelancer')
+  )
+  OR (
+    freelancer_id IS NULL AND status = 'open' AND open_market IS FALSE
+    AND (SELECT auth.uid())::text = ANY(invited_freelancers)
+    AND EXISTS (SELECT 1 FROM public.profiles pf
+      WHERE pf.id = (SELECT auth.uid()) AND pf.role = 'freelancer')
+  )
+)
+WITH CHECK (
+  (
+    creator_id = (SELECT auth.uid())
+    AND (open_market IS FALSE OR EXISTS (
+      SELECT 1 FROM public.profiles pf
+      WHERE pf.id = projects.creator_id AND pf.role = 'creator'
+    ))
+  )
+  OR (
+    freelancer_id = (SELECT auth.uid())
+    AND EXISTS (SELECT 1 FROM public.profiles pf
+      WHERE pf.id = (SELECT auth.uid()) AND pf.role = 'freelancer')
+  )
+);
+
 COMMIT;
