@@ -13,7 +13,20 @@ window.isPublicProfileView = !!__profileParam;
 
 /* ── AWS S3 HELPERS ── */
 const S3_EDGE_URL = 'https://sfzbrygqpodjinhpagaz.supabase.co/functions/v1/get-s3-url';
-const s3UrlCache = {}; // { [key]: { url, expiry } }
+// Signed URLs belong to the current authenticated account and app session only.
+const s3UrlCache = new Map();
+let s3CacheAccountId = null;
+let s3CacheAppEpoch = null;
+let s3CacheGeneration = 0;
+let s3AuthGeneration = 0;
+
+function clearS3UrlCache() {
+  s3UrlCache.clear();
+  s3CacheAccountId = null;
+  s3CacheAppEpoch = null;
+  s3CacheGeneration++;
+  s3AuthGeneration++;
+}
 
 async function s3Upload(file, folder) {
   // ✅ FIX: Session token lo, anon key nahi
@@ -51,12 +64,28 @@ async function s3GetUrl(fileKey) {
   if (/\/projects\/[A-Za-z0-9_-]+\/(preview|final|chat|source)\//.test(String(fileKey))) {
     throw Error('Project media must use the project-scoped verified signer.');
   }
-  // Cache check (13 min)
-  if (s3UrlCache[fileKey] && s3UrlCache[fileKey].expiry > Date.now()) {
-    return s3UrlCache[fileKey].url;
+  // Never return a cached URL before checking the current session.
+  const startGeneration = s3AuthGeneration;
+  const appEpoch = window._accountSessionEpoch || 0;
+  const { data, error } = await supaClient.auth.getSession();
+  if (startGeneration !== s3AuthGeneration || appEpoch !== (window._accountSessionEpoch || 0)) return null;
+  const session = data?.session;
+  const accountId = session?.user?.id;
+  if (error || !accountId || !session.access_token) {
+    clearS3UrlCache();
+    return null;
   }
-  const { data: { session } } = await supaClient.auth.getSession();
-  if (!session) return null;
+  if (s3CacheAccountId !== accountId || s3CacheAppEpoch !== appEpoch) {
+    s3UrlCache.clear();
+    s3CacheGeneration++;
+    s3CacheAccountId = accountId;
+    s3CacheAppEpoch = appEpoch;
+  }
+  const generation = s3CacheGeneration;
+  const key = String(fileKey);
+  const cached = s3UrlCache.get(key);
+  if (cached && cached.expiry > Date.now()) return cached.url;
+  s3UrlCache.delete(key);
 
   const res = await fetch(S3_EDGE_URL, {
     method: 'POST',
@@ -68,7 +97,15 @@ async function s3GetUrl(fileKey) {
   });
   if (!res.ok) { console.error('[S3] get-s3-url DOWNLOAD failed — HTTP ' + res.status + ' (check Edge Function CORS / origin allowlist for this domain)'); return null; }
   const { downloadUrl } = await res.json();
-  s3UrlCache[fileKey] = { url: downloadUrl, expiry: Date.now() + 13 * 60 * 1000 };
+  // A response issued to the previous account must never populate the new cache.
+  const stillCurrent = () => generation === s3CacheGeneration &&
+    accountId === s3CacheAccountId && appEpoch === (window._accountSessionEpoch || 0);
+  if (!stillCurrent()) return null;
+  const latest = await supaClient.auth.getSession();
+  if (!stillCurrent() || latest.error || latest.data?.session?.user?.id !== accountId ||
+      !latest.data?.session?.access_token) return null;
+  if (typeof downloadUrl !== 'string' || !downloadUrl) return null;
+  s3UrlCache.set(key, { url: downloadUrl, expiry: Date.now() + 13 * 60 * 1000 });
   return downloadUrl;
 }
 
@@ -85,6 +122,13 @@ try {
   } else {
     supaClient = window.supabaseClient;
   }
+  // Synchronous callback: do not call Supabase auth methods inside it.
+  supaClient.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_OUT' ||
+        (s3CacheAccountId !== null && session?.user?.id !== s3CacheAccountId)) {
+      clearS3UrlCache();
+    }
+  });
   console.log("✅ Supabase client initialized");
 } catch (e) {
   console.warn("Supabase init failed:", e);
