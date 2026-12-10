@@ -976,72 +976,66 @@ async function handleIncomingRealtimeMessage(payload, otherUserId) {
 }
 
 let _chatPollInterval = null;
+let _chatPollGeneration = 0;
 
 function startChatPolling() {
-  stopChatPolling(); // Clear any existing poll first
-
+  stopChatPolling();
+  const generation = _chatPollGeneration;
+  let busy = false;
   _chatPollInterval = setInterval(async () => {
-    if (!CU || !currentChatUserId || !supaClient) return;
-
+    if (busy || generation !== _chatPollGeneration || !CU || !currentChatUserId || !supaClient) return;
+    const myId = CU.id, peerId = currentChatUserId, epoch = window._accountSessionEpoch;
+    const owns = () => generation === _chatPollGeneration && CU?.id === myId &&
+      currentChatUserId === peerId && window._accountSessionEpoch === epoch;
+    busy = true;
     try {
-      const convId = await getOrCreateConversation(CU.id, currentChatUserId);
-      if (!convId) return;
-
-      const key = [CU.id, currentChatUserId].sort().join('_');
-      const allMsgs = DB.messages();
-      const msgs = allMsgs[key] || [];
-
-      // Only fetch messages newer than what we already have
-      const lastTime = msgs.length
-        ? new Date(msgs[msgs.length - 1].time).toISOString()
+      const convId = await getOrCreateConversation(myId, peerId);
+      if (!convId || !owns()) return;
+      const key = [myId, peerId].sort().join('_');
+      const snapshot = DB.messages()[key] || [];
+      const lastTime = snapshot.length
+        ? new Date(Math.max(...snapshot.map(m => m.time))).toISOString()
         : new Date(0).toISOString();
-
-      const { data: fresh } = await supaClient
-        .from('messages')
-        .select('*')
-        .eq('conversation_id', convId)
-        .gt('created_at', lastTime)
-        .order('created_at', { ascending: true });
-
-      if (!fresh || fresh.length === 0) return;
-
+      const { data: fresh, error } = await supaClient
+        .from('messages').select('*').eq('conversation_id', convId)
+        .gte('created_at', lastTime).order('created_at', { ascending: true });
+      if (!owns() || error || !fresh?.length) return;
+      // Re-read after await: realtime may have added messages in the meantime.
+      const allMsgs = DB.messages();
+      const msgs = (allMsgs[key] || []).slice();
+      const ids = new Set(msgs.map(m => m.id));
       let updated = false;
       for (const m of fresh) {
+        if (m.conversation_id !== convId || ![myId, peerId].includes(m.sender_id)) continue;
         axChatObserveRow(m);
-        if (msgs.find(x => x.id === m.id)) continue; // skip duplicates
-
-        const fileUrl = m.file_url || null;
-
+        if (ids.has(m.id)) continue;
         msgs.push({
-          id:       m.id,
-          from:     m.sender_id,
-          text:     m.text,
-          file_url: fileUrl,
-          replyToMessageId: m.reply_to_message_id || null,
-          time:     new Date(m.created_at).getTime()
+          id: m.id, from: m.sender_id, text: m.text, file_url: m.file_url || null,
+          replyToMessageId: m.reply_to_message_id || null, time: new Date(m.created_at).getTime()
         });
+        ids.add(m.id);
         renderedMessageIds.add(m.id);
         updated = true;
       }
-
-      if (updated) {
+      if (updated && owns()) {
+        msgs.sort((a,b) => a.time - b.time);
         allMsgs[key] = msgs;
         DB.saveMessages(allMsgs);
         const el = document.getElementById('chat-msgs-el');
         if (el) {
-          el.innerHTML = renderMsgs(msgs, CU.id);
+          el.innerHTML = renderMsgs(msgs, myId);
           scrollChatToBottom();
         }
         updateChatSidebarPreviews();
       }
-
-    } catch (e) { /* silent — polling is best-effort */ }
-
-  }, 4000); // polls every 4 seconds
+    } catch (e) { /* polling is best-effort; realtime remains active */ }
+    finally { busy = false; }
+  }, 4000);
 }
 
 function stopChatPolling() {
-  if (_chatPollInterval) {
+  ++_chatPollGeneration;
+  if (_chatPollInterval !== null) {
     clearInterval(_chatPollInterval);
     _chatPollInterval = null;
   }
