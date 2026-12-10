@@ -18,12 +18,14 @@ const s3UrlCache = new Map();
 let s3CacheAccountId = null;
 let s3CacheAppEpoch = null;
 let s3CacheGeneration = 0;
+let s3AuthGeneration = 0;
 
 function clearS3UrlCache() {
   s3UrlCache.clear();
   s3CacheAccountId = null;
   s3CacheAppEpoch = null;
   s3CacheGeneration++;
+  s3AuthGeneration++;
 }
 
 async function s3Upload(file, folder) {
@@ -63,10 +65,10 @@ async function s3GetUrl(fileKey) {
     throw Error('Project media must use the project-scoped verified signer.');
   }
   // Never return a cached URL before checking the current session.
-  const startGeneration = s3CacheGeneration;
+  const startGeneration = s3AuthGeneration;
   const appEpoch = window._accountSessionEpoch || 0;
   const { data, error } = await supaClient.auth.getSession();
-  if (startGeneration !== s3CacheGeneration || appEpoch !== (window._accountSessionEpoch || 0)) return null;
+  if (startGeneration !== s3AuthGeneration || appEpoch !== (window._accountSessionEpoch || 0)) return null;
   const session = data?.session;
   const accountId = session?.user?.id;
   if (error || !accountId || !session.access_token) {
@@ -74,7 +76,8 @@ async function s3GetUrl(fileKey) {
     return null;
   }
   if (s3CacheAccountId !== accountId || s3CacheAppEpoch !== appEpoch) {
-    clearS3UrlCache();
+    s3UrlCache.clear();
+    s3CacheGeneration++;
     s3CacheAccountId = accountId;
     s3CacheAppEpoch = appEpoch;
   }
