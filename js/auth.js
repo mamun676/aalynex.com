@@ -58,6 +58,7 @@ function setBtn(id, loading, text) {
 }
 
 async function doLogin() {
+  if (document.getElementById('login-btn')?.disabled) return;
   const email = document.getElementById('login-email').value.trim();
   const pw = document.getElementById('login-pw').value;
   const errEl = document.getElementById('login-err');
@@ -218,6 +219,7 @@ async function resendSignupOTP() {
   }
 }
 async function doSignup() {
+  if (document.getElementById('signup-btn')?.disabled) return;
   const name = document.getElementById('su-name').value.trim();
   const phoneRaw = document.getElementById('su-phone').value.trim();
   const email = document.getElementById('su-email').value.trim().toLowerCase();
@@ -246,7 +248,7 @@ async function doSignup() {
   }
   if (!supaClient) { axSignupError('Signup requires a connection. Please try again.'); return; }
 
-  _signupOtpData = { name, phone:cleanPhone, email, pw, profession, platform, role:signupRole };
+  _signupOtpData = { name, phone:cleanPhone, email, profession, platform, role:signupRole };
   _signupVerifiedUserId = null;
   setBtn('signup-btn', true, 'Sending OTP...');
   try {
@@ -280,6 +282,7 @@ async function doSignup() {
   }
 }
 async function doSignupVerifyOTP() {
+  if (document.getElementById('signup-btn')?.disabled) return;
   const otpInput = document.getElementById('signup-otp');
   const otp = otpInput?.value.trim() || '';
   document.getElementById('signup-err').style.display = 'none';
@@ -287,6 +290,12 @@ async function doSignupVerifyOTP() {
   if (!_signupVerifiedUserId && !/^[0-9]{6,8}$/.test(otp)) {
     axSignupError('Enter the verification code from your email.'); return;
   }
+  // A rejected new password can be corrected without reusing a consumed OTP.
+  const password = document.getElementById('su-pw')?.value || '';
+  const confirmation = document.getElementById('su-pw2')?.value || '';
+  const problem = axPasswordValidation(password);
+  if (problem) { axSignupError(problem); return; }
+  if (password !== confirmation) { axSignupError('Passwords do not match.'); return; }
   setBtn('signup-btn', true, _signupVerifiedUserId ? 'Finishing account...' : 'Verifying...');
   try {
     let verifiedId = _signupVerifiedUserId;
@@ -324,12 +333,18 @@ async function doSignupVerifyOTP() {
       return;
     }
     const { error: passwordError } = await supaClient.auth.updateUser({
-      password: _signupOtpData.pw,
+      password,
       data: { name:_signupOtpData.name, phone:_signupOtpData.phone,
         role:_signupOtpData.role, profession:_signupOtpData.profession,
         platform:_signupOtpData.platform }
     });
-    if (passwordError) throw passwordError;
+    if (passwordError) {
+      if (passwordError.code === 'weak_password' || passwordError.name === 'AuthWeakPasswordError') {
+        axSignupError('Choose a stronger, unique password in both password fields, then retry account setup.');
+        return;
+      }
+      throw passwordError;
+    }
     const { name, phone, email, profession, platform, role } = _signupOtpData;
     const { error: profileError } = await supaClient.from('profiles').insert({
       id: verifiedId, name, phone, role, profession, platform,
@@ -562,6 +577,7 @@ async function resendResetOTP() {
     return;
   }
   const btn = document.getElementById('reset-resend-btn');
+  if (btn?.disabled || document.getElementById('modal-confirm')?.disabled) return;
   if (btn) btn.disabled = true;
   try {
     const { error } = await supaClient.auth.signInWithOtp({
@@ -584,7 +600,8 @@ async function resendResetOTP() {
 }
 
 async function doForgotPassword() {
-  const email = document.getElementById('login-email').value.trim();
+  if (document.getElementById('login-btn')?.disabled) return;
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
   const errEl = document.getElementById('login-err');
   errEl.style.display = 'none';
   if (!email || !validateEmailFmt(email)) {
@@ -629,29 +646,63 @@ async function doForgotPassword() {
 }
 
 async function doResetVerifyOTP() {
-  const otp = (document.getElementById('reset-otp')?.value || '').trim();
-  const pw  = document.getElementById('reset-pw')?.value || '';
-  const pw2 = document.getElementById('reset-pw2')?.value || '';
+  const otpField = document.getElementById('reset-otp');
+  const passwordField = document.getElementById('reset-pw');
+  const confirmationField = document.getElementById('reset-pw2');
+  const button = document.getElementById('modal-confirm');
+  if (button?.disabled || document.getElementById('reset-resend-btn')?.disabled) return;
+  const otp = (otpField?.value || '').trim();
+  const pw = passwordField?.value || '';
+  const pw2 = confirmationField?.value || '';
+  const email = (_resetEmail || '').trim().toLowerCase();
   const errEl = document.getElementById('reset-err');
   const showErr = (m) => { if (errEl) { errEl.textContent = m; errEl.style.display = 'flex'; } };
   if (errEl) errEl.style.display = 'none';
+  if (!supaClient || !email) { showErr('Restart password reset and request a code.'); return; }
   if (!/^[0-9]{6,8}$/.test(otp)) { showErr('Enter the verification code from your email.'); return; }
   const strengthProblem = axPasswordValidation(pw);
   if (strengthProblem) { showErr(strengthProblem); return; }
-  if (pw !== pw2)    { showErr('Passwords do not match.'); return; }
+  if (pw !== pw2) { showErr('Passwords do not match.'); return; }
+  if (button) button.disabled = true;
+  const sameRequest = () => email === (_resetEmail || '').trim().toLowerCase() &&
+    document.getElementById('reset-otp') === otpField &&
+    document.getElementById('reset-pw') === passwordField;
+  let updated = false;
   try {
-    const { data, error } = await supaClient.auth.verifyOtp({
-      email: _resetEmail,
-      token: otp,
-      type: 'email'
-    });
-    if (error || !data.user) { showErr('Invalid or expired OTP. Please try again.'); return; }
+    const { data, error } = await supaClient.auth.verifyOtp({ email, token: otp, type: 'email' });
+    if (error || !data?.user?.id) { showErr('Invalid or expired OTP. Please try again.'); return; }
+    if (otpField) otpField.value = '';
+    // Verify the server-side current user before changing credentials.
+    const verifiedId = data.user.id;
+    const { data: who, error: whoError } = await supaClient.auth.getUser();
+    if (!sameRequest() || whoError || data.user.email?.toLowerCase() !== email ||
+        who?.user?.id !== verifiedId || who.user.email?.toLowerCase() !== email) {
+      showErr('Session verification failed. Restart password reset and request a new code.');
+      return;
+    }
     const { error: pwErr } = await supaClient.auth.updateUser({ password: pw });
-    if (pwErr) { showErr(pwErr.message || 'Could not update password.'); return; }
-    closeModal();
-    await supaClient.auth.signOut({ scope: 'local' });
-    showToast('Password updated! Please log in with your new password.', 'ok', '');
-  } catch (e) {
-    showErr('Something went wrong. Please try again.');
+    if (pwErr) {
+      showErr(pwErr.code === 'weak_password' || pwErr.name === 'AuthWeakPasswordError'
+        ? 'Choose a stronger, unique password and request a new verification code.'
+        : 'Could not update password. Request a new code and try again.');
+      return;
+    }
+    updated = true;
+    if (passwordField) passwordField.value = '';
+    if (confirmationField) confirmationField.value = '';
+    // Do not report successful cleanup unless the local sign-out actually succeeds.
+    const { error: signOutError } = await supaClient.auth.signOut({ scope: 'local' });
+    if (signOutError) throw signOutError;
+    if (sameRequest()) {
+      _resetEmail = '';
+      closeModal();
+      showToast('Password updated! Please log in with your new password.', 'ok', '');
+    }
+  } catch (_) {
+    showErr(updated
+      ? 'Password was updated, but sign-out could not be confirmed. Sign out before continuing.'
+      : 'Something went wrong. Request a new code and try again.');
+  } finally {
+    if (button) button.disabled = false;
   }
 }
