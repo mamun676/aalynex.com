@@ -53,6 +53,21 @@
     <button class="btn btn-primary btn-sm" onclick="splashRetry()">Try again</button>
   </div>
 </div>
+<!-- Capture refresh intent before the router resets history and before landing paints. -->
+<script>
+(function () {
+  try {
+    const entry = window.performance?.getEntriesByType?.('navigation')?.[0];
+    const isReload = entry ? entry.type === 'reload' : window.performance?.navigation?.type === 1;
+    const view = window.history.state?.view;
+    const params = new URLSearchParams(window.location.search);
+    if (!isReload || !['creator', 'freelancer'].includes(view) ||
+        params.get('profile') || params.get('checkoutProject')) return;
+    window._axDashboardRefreshRole = view;
+    document.getElementById('app-splash')?.classList.remove('splash-hide');
+  } catch (_) { /* Unsupported browser: keep the ordinary landing flow. */ }
+})();
+</script>
 <div class="toast-wrap" id="toast-wrap"></div>
 
 <div id="screen-landing" class="screen active">
@@ -1006,7 +1021,7 @@
 
 <script src="js/config.js?v=aalynex-private-cache-20261210"></script>
 <script src="js/db.js?v=aalynex-project-privacy-v1"></script>
-<script src="js/utils.js?v=20261209-click-session"></script>
+<script src="js/utils.js?v=20261211-dashboard-refresh"></script>
 <script src="js/auth.js?v=aalynex-auth-hardening-20261118-phase1-20261210"></script>
 <script src="js/sync.js?v=aalynex-open-market-20261118"></script>
 <script src="js/ax-smart-finding-web-v11.5.js?v=20261118"></script>
@@ -1025,7 +1040,7 @@
 <script src="js/team.js"></script>
 <script src="js/contentAiV6.js?v=20261111-v10-restore"></script>
 <script src="js/ax-premium-ui-bridge.js?v=20261110-01"></script>
-<script src="js/main.js?v=20261209-click-session"></script>
+<script src="js/main.js?v=20261211-dashboard-refresh"></script>
 <script src="js/ax-web-v87-main-guards.js?v=20261112-v87"></script>
 <script src="js/ax-studio-v11.js?v=account-settings-20261205"></script>
 <script src="js/ax-home-studio.js?v=20261205-centered"></script>
