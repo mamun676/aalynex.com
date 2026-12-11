@@ -212,13 +212,41 @@ function updateChatSidebarPreviews() {
   });
 }
 
+// Position the newly opened thread before paint, not after a visible jump.
+const axChatScrollTickets = new WeakMap();
 function scrollChatToBottom() {
   const el = document.getElementById('chat-msgs-el');
   if (!el) return;
-  requestAnimationFrame(() => {
+  const ticket = (axChatScrollTickets.get(el) || 0) + 1;
+  axChatScrollTickets.set(el, ticket);
+  const myId = CU?.id, peer = currentChatUserId, epoch = window._accountSessionEpoch;
+  const owns = () => document.getElementById('chat-msgs-el') === el &&
+    axChatScrollTickets.get(el) === ticket && CU?.id === myId &&
+    currentChatUserId === peer && window._accountSessionEpoch === epoch;
+  el.scrollTop = el.scrollHeight;
+  let lastTop = el.scrollTop;
+  // Layout can settle a frame later. Never chase a user who has scrolled up,
+  // nor a replaced message panel from another conversation.
+  const settle = () => {
+    if (!owns() || Math.abs(el.scrollTop - lastTop) > 2) return;
     el.scrollTop = el.scrollHeight;
-    requestAnimationFrame(() => { el.scrollTop = el.scrollHeight; });
+    lastTop = el.scrollTop;
+    return true;
+  };
+  requestAnimationFrame(() => {
+    if (settle()) requestAnimationFrame(settle);
   });
+}
+
+// All background message repaints keep the current reading position.
+function axRepaintChatMessages(el, html) {
+  if (!el) return;
+  const top = el.scrollTop;
+  const nearBottom = el.scrollHeight - top - el.clientHeight < 90;
+  axChatScrollTickets.set(el, (axChatScrollTickets.get(el) || 0) + 1);
+  el.innerHTML = html;
+  if (nearBottom) scrollChatToBottom();
+  else el.scrollTop = top;
 }
 
 function chatBack() {
@@ -298,7 +326,7 @@ function axQueueLegacyLookup(messageId){
     const box=document.getElementById('chat-msgs-el');
     if(!box||!currentChatUserId||!CU)return;
     const key=[CU.id,currentChatUserId].sort().join('_');
-    box.innerHTML=renderMsgs(DB.messages()[key]||[],CU.id);
+    axRepaintChatMessages(box,renderMsgs(DB.messages()[key]||[],CU.id));
   });
 }
 // Editor uploads ONLY a low-resolution watermarked sample from a locally selected
@@ -747,11 +775,8 @@ async function axCheckVerifiedChatPayment(projectId,silent=false){
     if(changed){
       const container=document.getElementById('chat-msgs-el');
       if(container){
-        const wasNearBottom=container.scrollHeight-container.scrollTop-container.clientHeight<90;
-        const scrollTop=container.scrollTop;
         const conversationKey=[me,peer].sort().join('_');
-        container.innerHTML=renderMsgs(DB.messages()[conversationKey]||[],me);
-        container.scrollTop=wasNearBottom?container.scrollHeight:scrollTop;
+        axRepaintChatMessages(container,renderMsgs(DB.messages()[conversationKey]||[],me));
       }
     }
     return result;
@@ -762,10 +787,8 @@ async function axCheckVerifiedChatPayment(projectId,silent=false){
       // Replace the spinner with a safe retry action, without refreshing the preview media.
       const container=document.getElementById('chat-msgs-el');
       if(container){
-        const scrollTop=container.scrollTop;
         const conversationKey=[me,peer].sort().join('_');
-        container.innerHTML=renderMsgs(DB.messages()[conversationKey]||[],me);
-        container.scrollTop=scrollTop;
+        axRepaintChatMessages(container,renderMsgs(DB.messages()[conversationKey]||[],me));
       }
     }
     if(!silent)showToast(e.message||'Payment status could not be verified.','err','');
@@ -934,8 +957,7 @@ async function handleIncomingRealtimeMessage(payload, otherUserId) {
     if (currentChatUserId === otherUserId) {
       const el = document.getElementById('chat-msgs-el');
       if (el) {
-        el.innerHTML = renderMsgs(allMsgs[key], CU.id);
-        scrollChatToBottom();
+        axRepaintChatMessages(el, renderMsgs(allMsgs[key], CU.id));
       }
     }
     return;
@@ -961,8 +983,7 @@ async function handleIncomingRealtimeMessage(payload, otherUserId) {
   if (currentChatUserId === otherUserId) {
     const el = document.getElementById('chat-msgs-el');
     if (el) {
-      el.innerHTML = renderMsgs(allMsgs[key], CU.id);
-      scrollChatToBottom();
+      axRepaintChatMessages(el, renderMsgs(allMsgs[key], CU.id));
     }
   } else {
     // User is in a different chat — show toast
@@ -1023,8 +1044,7 @@ function startChatPolling() {
         DB.saveMessages(allMsgs);
         const el = document.getElementById('chat-msgs-el');
         if (el) {
-          el.innerHTML = renderMsgs(msgs, myId);
-          scrollChatToBottom();
+          axRepaintChatMessages(el, renderMsgs(msgs, myId));
         }
         updateChatSidebarPreviews();
       }
