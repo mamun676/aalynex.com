@@ -152,6 +152,8 @@ if (quiet && !changed) return;
 
 m.innerHTML = html;
 if (p === 'chat') {
+  // Reset only the outer workspace on entry; the message pane has its own scroll.
+  if (!quiet) m.scrollTo({top:0, behavior:'instant'});
   const newChat = m.querySelector('#chat-msgs-el');
   if (newChat && keepReading && oldPeer === currentChatUserId) newChat.scrollTop = oldTop;
   else scrollChatToBottom();
