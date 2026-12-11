@@ -40,8 +40,7 @@ if (el && currentChatUserId) {
   // only touch the thread when a message actually arrived, otherwise
   // this rewrite flashed the whole conversation on every sync
   if (_paintChanged('c:msgs:' + key, msgHtml)) {
-    el.innerHTML = msgHtml;
-    el.scrollTop = el.scrollHeight;
+    axRepaintChatMessages(el, msgHtml);
   }
 }
         updateChatSidebarPreviews();
@@ -80,8 +79,7 @@ if (el && currentChatUserId) {
   // only touch the thread when a message actually arrived, otherwise
   // this rewrite flashed the whole conversation on every sync
   if (_paintChanged('c:msgs:' + key, msgHtml)) {
-    el.innerHTML = msgHtml;
-    el.scrollTop = el.scrollHeight;
+    axRepaintChatMessages(el, msgHtml);
   }
 }
         updateChatSidebarPreviews();
@@ -116,6 +114,7 @@ function renderC(p, quiet) {
 if (quiet && !changed) { checkFProfileCompletion(); return; }
 
 m.innerHTML = html;
+if (p === 'chat') scrollChatToBottom();
 
   // Only a click-driven render animates. A background repaint must NOT restart
   // fadeIn - that restart from opacity:0 was the one-second blink after clicks.
