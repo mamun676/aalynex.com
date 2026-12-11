@@ -94,6 +94,11 @@ function renderC(p, quiet) {
   const m = document.getElementById('c-main');
   if (!m) return;
 
+  const oldChat = p === 'chat' && quiet ? m.querySelector('#chat-msgs-el') : null;
+  const oldPeer = currentChatUserId;
+  const oldTop = oldChat?.scrollTop;
+  const keepReading = oldChat && oldChat.scrollHeight - oldTop - oldChat.clientHeight >= 90;
+
   let html = null;
   if      (p === 'home')     html = cHome();
   else if (p === 'new')      html = cNew();
@@ -114,7 +119,11 @@ function renderC(p, quiet) {
 if (quiet && !changed) { checkFProfileCompletion(); return; }
 
 m.innerHTML = html;
-if (p === 'chat') scrollChatToBottom();
+if (p === 'chat') {
+  const newChat = m.querySelector('#chat-msgs-el');
+  if (newChat && keepReading && oldPeer === currentChatUserId) newChat.scrollTop = oldTop;
+  else scrollChatToBottom();
+}
 
   // Only a click-driven render animates. A background repaint must NOT restart
   // fadeIn - that restart from opacity:0 was the one-second blink after clicks.
