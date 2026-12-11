@@ -4,8 +4,8 @@
 // ════════════════════════════════════
 
 /* ── SESSION ENTRY ──
-   Ordinary visits stay on the public landing page. Only an explicit auth
-   action resumes a saved account; the special checkout route is preserved. */
+   Ordinary visits stay on the public landing page. Explicit auth actions
+   and actual dashboard reloads resume a saved account; checkout is preserved. */
 function axSessionIsInvalid(error) {
   return !!error && (error.status === 401 || error.status === 403 ||
     ['session_not_found','refresh_token_not_found','refresh_token_already_used','bad_jwt','user_not_found'].includes(error.code) ||
@@ -51,6 +51,12 @@ window.addEventListener('DOMContentLoaded', () => {
   if (id && /^[A-Za-z0-9_-]{1,128}$/.test(id) &&
       document.getElementById('screen-landing')?.classList.contains('active')) {
     void goAuth('login');
+    return;
+  }
+  const refreshRole = window._axDashboardRefreshRole;
+  if (['creator','freelancer'].includes(refreshRole) &&
+      document.getElementById('screen-landing')?.classList.contains('active')) {
+    void goAuth('login', undefined, refreshRole);
   }
 });
 
@@ -81,7 +87,11 @@ var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
    Ab har screen/page navigation ek history entry push karti hai (showScreen +
    cPage/fPage me) aur yeh handler back press par app ke andar hi navigate karta hai. */
 (function initBackButtonRouter() {
-  try { history.replaceState({ view: 'landing' }, ''); } catch (e) {}
+  // Preserve the current dashboard history entry on reload (including retry).
+  // Fresh visits retain the original landing initialization.
+  if (!window._axDashboardRefreshRole) {
+    try { history.replaceState({ view: 'landing' }, ''); } catch (e) {}
+  }
   window.addEventListener('popstate', (e) => {
     const st = e.state || { view: 'landing' };
     window._navigatingBack = true;
