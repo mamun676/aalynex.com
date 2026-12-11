@@ -111,9 +111,9 @@ function _pushNav(state) {
   try { history.pushState(state, ''); } catch (e) {}
 }
 /* ── BRAND SPLASH ──────────────────────────────────────────────────
-   NOT shown when the site first opens. It only covers the two slow
-   moments: (1) opening Login / Sign Up, (2) entering a dashboard after
-   logging in, so the empty white dashboard is never visible.
+   NOT shown on ordinary first visits. It covers Login / Sign Up,
+   entering a dashboard after logging in, and reloading an active dashboard,
+   so the empty white dashboard is never visible.
    If the network never comes back, the curtain turns into a
    "No internet connection" card instead of hanging forever. */
 var SPLASH_OFFLINE_MS = 7000;   // how long to wait before giving up
@@ -233,14 +233,14 @@ document.addEventListener('keydown', function (e) {
   }
 });
 let _axAuthEntryPending = false;
-async function goAuth(tab, role) {
+async function goAuth(tab, role, refreshRole) {
   if (_axAuthEntryPending) return;
   _axAuthEntryPending = true;
   showSplash();
   let enteringWorkspace = false;
   try {
     const u = await axSavedWorkspaceUser();
-    if (u) {
+    if (u && (!refreshRole || u.role === refreshRole)) {
       enteringWorkspace = true;
       // A reopened workspace starts at Overview, even after browser back.
       const p = u.role === 'creator' ? 'c' : 'f';
@@ -253,6 +253,9 @@ async function goAuth(tab, role) {
       await loginSuccess(u);
       const main = document.getElementById(p + '-main');
       if (main) main.scrollTop = 0;
+    } else if (refreshRole) {
+      // A reload must not open a different account or an expired workspace.
+      showScreen('screen-landing', true);
     } else {
       // Logged out / expired session: keep the exact requested form and role.
       showScreen('screen-auth', true);
