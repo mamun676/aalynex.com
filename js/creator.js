@@ -120,6 +120,8 @@ if (quiet && !changed) { checkFProfileCompletion(); return; }
 
 m.innerHTML = html;
 if (p === 'chat') {
+  // Reset only the outer workspace on entry; the message pane has its own scroll.
+  if (!quiet) m.scrollTo({top:0, behavior:'instant'});
   const newChat = m.querySelector('#chat-msgs-el');
   if (newChat && keepReading && oldPeer === currentChatUserId) newChat.scrollTop = oldTop;
   else scrollChatToBottom();
@@ -1195,7 +1197,7 @@ function cChat() {
     }
   });
 
-  return `<div class="page-head"><h2>Messages</h2><p>Chat with your editors</p></div>${buildChat(CU.id, defaultOther)}`;
+  return `<div class="page-head"><h2>Messages</h2></div>${buildChat(CU.id, defaultOther)}`;
 }
 
 function cPayment() {
