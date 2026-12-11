@@ -12,7 +12,7 @@ function setup() {
   const ctx = {...state, supaClient:{from:()=>query}, DB:{messages:()=>structuredClone(messages),saveMessages:v=>{messages=v;saves++}},
     setInterval:fn=>{polls.push(fn);return polls.length},clearInterval:()=>{},
     getOrCreateConversation:async()=> 'conv', axChatObserveRow:()=>{},renderedMessageIds:new Set(),
-    document:{getElementById:()=>({set innerHTML(v){renders++}})},renderMsgs:()=>'',scrollChatToBottom:()=>{},updateChatSidebarPreviews:()=>{}};
+    document:{getElementById:()=>({set innerHTML(v){renders++}})},renderMsgs:()=>'',axRepaintChatMessages:(el,html)=>{el.innerHTML=html},updateChatSidebarPreviews:()=>{}};
   const api=runInNewContext(code+'\n({startChatPolling,stopChatPolling})',ctx);
   const row={id:'m1',conversation_id:'conv',sender_id:'b',text:'hi',created_at:'2026-12-10T00:00:00Z'};
   const begin=async()=>{api.startChatPolling();const pending=polls.at(-1)();await Promise.resolve();return {pending}};
