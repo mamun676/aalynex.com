@@ -63,8 +63,7 @@ if (el && currentChatUserId) {
   // only touch the thread when a message actually arrived, otherwise
   // this rewrite flashed the whole conversation on every sync
   if (_paintChanged('f:msgs:' + key, msgHtml)) {
-    el.innerHTML = msgHtml;
-    el.scrollTop = el.scrollHeight;
+    axRepaintChatMessages(el, msgHtml);
   }
 }
         updateChatSidebarPreviews();
@@ -96,8 +95,7 @@ if (el && currentChatUserId) {
   // only touch the thread when a message actually arrived, otherwise
   // this rewrite flashed the whole conversation on every sync
   if (_paintChanged('f:msgs:' + key, msgHtml)) {
-    el.innerHTML = msgHtml;
-    el.scrollTop = el.scrollHeight;
+    axRepaintChatMessages(el, msgHtml);
   }
 }
         updateChatSidebarPreviews();
@@ -111,6 +109,11 @@ if (el && currentChatUserId) {
 function renderF(p, quiet) {
   const m = document.getElementById('f-main');
   if (!m) return;
+
+  const oldChat = p === 'chat' && quiet ? m.querySelector('#chat-msgs-el') : null;
+  const oldPeer = currentChatUserId;
+  const oldTop = oldChat?.scrollTop;
+  const keepReading = oldChat && oldChat.scrollHeight - oldTop - oldChat.clientHeight >= 90;
 
   let html = null;
   if      (p === 'home')     html = fHome();
@@ -148,6 +151,11 @@ const changed = _paintChanged('f:' + p, html);
 if (quiet && !changed) return;
 
 m.innerHTML = html;
+if (p === 'chat') {
+  const newChat = m.querySelector('#chat-msgs-el');
+  if (newChat && keepReading && oldPeer === currentChatUserId) newChat.scrollTop = oldTop;
+  else scrollChatToBottom();
+}
 
   // Only a click-driven render animates. A background repaint must NOT restart
   // fadeIn - that restart from opacity:0 was the one-second blink after clicks.
