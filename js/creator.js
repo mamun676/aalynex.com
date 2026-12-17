@@ -838,6 +838,7 @@ async function wfContent() {
         <div class="fg"><label>Payment Method</label>
           <select><option>UPI</option><option>Net Banking</option><option>Credit/Debit Card</option><option>Wallet</option></select>
         </div>
+        <button class="btn btn-ghost full-btn" style="margin-bottom:8px;" data-app-click="${appEvent('axReviewProjectDelivery',[String(p.id)])}">Review latest preview in Messages</button>
         <button class="btn btn-green-btn full-btn" onclick="completePayment()">Pay Now &rarr;</button>
       </div>` : ''}
       ${showRating ? `

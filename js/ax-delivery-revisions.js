@@ -55,5 +55,26 @@ const axDeliveryRevision = (() => {
   };
   const forFinal = (messages, project, messageId) =>
     pairs(messages, project).find(x => String(x.final.id) === String(messageId)) || null;
-  return Object.freeze({ validId, cleanText, previewId, pairs, latest, forFinal, isPreview, isFinal });
+  // Checkout snapshot: immutable, exact message IDs + stored object keys.
+  // A newer preview, an unpaired final, or a mismatched storage prefix is never payable.
+  function checkout(messages, project, finalMessageId = null) {
+    const pair = latest(messages, project);
+    if (!pair?.paired || pair.pendingNewPreview ||
+        (finalMessageId !== null && String(pair.final.id) !== String(finalMessageId))) return null;
+    const { preview, final } = pair;
+    const prefix = 'users/' + project.freelancerId + '/projects/' + project.id + '/';
+    const validKey = (key, kind) => typeof key === 'string' &&
+      key.startsWith(prefix + kind + '/') &&
+      /^[A-Za-z0-9._-]{1,175}$/.test(key.slice((prefix + kind + '/').length));
+    if (!validId(preview.id) || !validId(final.id) ||
+        !validKey(preview.file_url, 'preview') || !validKey(final.file_url, 'final')) return null;
+    return Object.freeze({
+      previewId: String(preview.id), finalId: String(final.id),
+      previewKey: preview.file_url, finalKey: final.file_url
+    });
+  }
+  const sameCheckout = (a, b) => !!a && !!b &&
+    ['previewId', 'finalId', 'previewKey', 'finalKey'].every(key =>
+      typeof a[key] === 'string' && a[key] === b[key]);
+  return Object.freeze({ validId, cleanText, previewId, pairs, latest, forFinal, isPreview, isFinal, checkout, sameCheckout });
 })();

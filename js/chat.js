@@ -808,26 +808,31 @@ async function axPayInChat(projectId, finalMessageId = null) {
   if (typeof completePayment !== 'function') {
     showToast('Secure checkout is unavailable. Do not send money outside Aalynex.','err',''); return;
   }
-  const conversationKey=[CU.id,p.freelancerId].sort().join('_');
-  const latest=axDeliveryRevision.latest(DB.messages()[conversationKey]||[],p);
-  if(!latest?.paired || latest.pendingNewPreview || (finalMessageId && String(latest.final.id)!==String(finalMessageId))) {
+  const userId=CU.id, epoch=window._accountSessionEpoch;
+  const owns=()=>CU?.id===userId && window._accountSessionEpoch===epoch;
+  const conversationKey=[userId,p.freelancerId].sort().join('_');
+  const revision=axDeliveryRevision.checkout(DB.messages()[conversationKey]||[],p,finalMessageId);
+  if(!revision) {
     showToast('Latest final needs its own matching watermarked preview. Payment was not started.','err','');
     return;
   }
   // Fresh server proof must be checked BEFORE any new order, even if the local
   // project cache still says unpaid. Server recovery is the second guard.
   const payment=await axCheckVerifiedChatPayment(String(projectId),true);
+  if(!owns())return;
   if(!payment){showToast('Could not verify existing payments. No new charge started.','err','');return;}
   if(payment.paid||payment.verified||payment.unlocked){showToast('Already paid. Use Download Original Video in chat.','ok','');return;}
   const readiness=axBillingReady.get(axBillingKey(projectId));
   if(!readiness||readiness.canStartCheckout!==true){
     await axRefreshBillingStatus(projectId);
+    if(!owns())return;
     const latest=axBillingReady.get(axBillingKey(projectId));
     if(!latest?.canStartCheckout){showToast(axBillingText(latest?.status),'err','');return;}
   }
+  if(!owns())return;
   activeManageProjectId = String(projectId);
   window._axPayStartedInChat = String(projectId);
-  await completePayment();
+  await completePayment({projectId:String(projectId),revision});
 }
 
 function triggerApproveAndPay(projectId) {

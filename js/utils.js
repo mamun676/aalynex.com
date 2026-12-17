@@ -343,7 +343,7 @@ function appEvent(action, args, options) {
   // Fixed allowlist. A data attribute cannot call arbitrary window functions.
   const allowed = new Set([
     'viewAISuggestHistory', 'switchChat', 'handleChatUpload', 'sendMsg',
-    'axOpenMessageMedia', 'axDownloadMessageFile', 'axUploadLegacyPreview', 'axPayInChat', 'axCheckVerifiedChatPayment', 'axRefreshBillingStatus', 'axRequestBillingReview', 'axOperatorApproveBilling',
+    'axOpenMessageMedia', 'axDownloadMessageFile', 'axUploadLegacyPreview', 'axPayInChat', 'axReviewProjectDelivery', 'axCheckVerifiedChatPayment', 'axRefreshBillingStatus', 'axRequestBillingReview', 'axOperatorApproveBilling',
     'triggerApproveAndPay', 'requestRevision', 'acceptNegotiation', 'rejectNegotiation',
     'axOpenCreatorSource', 'openProjectFile', 'cProjectEdit', 'deleteProjectConfirm', 'manageProject',
     'saveProjectEdit', 'toggleRemoveAtt', 'viewFreelancerPortfolio', 'openSendRequestModal',

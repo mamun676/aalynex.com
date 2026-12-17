@@ -1,12 +1,18 @@
 // Project-Payment-02 REVIEW: requires matching migration and Edge Functions.
 // This changes project checkout only; Premium subscription billing is separate.
 let _axProjectCheckoutBusy = false;
-async function completePayment() {
+// Both the project payment page and chat use the same revision-bound checkout.
+async function completePayment(chatSelection = null) {
  if(_axProjectCheckoutBusy)return;
- const p=DB.projects().find(x=>x.id===activeManageProjectId);
- if(!p||!CU) {showToast('Project not found or sign-in required','err','');return;}
+ const targetProjectId=chatSelection?.projectId ?? activeManageProjectId;
+ const p=DB.projects().find(x=>x.id===targetProjectId);
+ if(!p||!CU||CU.role!=='creator'||p.creatorId!==CU.id) {showToast('Project not found or creator sign-in required','err','');return;}
  const userId=CU.id, projectId=p.id, epoch=window._accountSessionEpoch;
  const owns=()=>CU?.id===userId && window._accountSessionEpoch===epoch;
+ const conversationKey=[userId,p.freelancerId].sort().join('_');
+ const currentRevision=()=>axDeliveryRevision.checkout(DB.messages()[conversationKey]||[],p);
+ // Capture the exact revision at click time. Never silently substitute a later upload.
+ const revision=chatSelection ? chatSelection.revision : currentRevision();
  const btns=[...document.querySelectorAll('.ax-secure-pay-btn')].filter(x=>x.closest('[data-ax-project-id]')?.getAttribute('data-ax-project-id')===projectId);
  const previous=btns.map(btn=>({btn,label:btn.innerHTML}));
  const reset=()=>{window._axPayStartedInChat=null;_axProjectCheckoutBusy=false;if(owns())for(const {btn,label} of previous){if(btn.isConnected){btn.disabled=false;btn.removeAttribute('aria-busy');btn.innerHTML=label;}}};
@@ -66,9 +72,17 @@ async function completePayment() {
   const readiness=await call('project-billing-readiness-v1',{projectId});
   if(readiness.projectId!==projectId||readiness.canStartCheckout!==true)
     throw new Error(typeof axBillingText==='function'?axBillingText(readiness.status):'Live project billing review required.');
-  const order=await call('project-order-v2',{projectId});
+  if(!revision || !axDeliveryRevision.sameCheckout(revision,currentRevision())){
+   // A project page may load before its conversation. Refresh only to enable review,
+   // not to automatically select and charge for an unseen or changed revision.
+   await syncFromSupabase(CU);
+   if(!owns()){reset();return;}
+   throw new Error('Review the latest final video and its watermarked preview in Messages before paying.');
+  }
+  const order=await call('project-order-v2',{projectId,revision});
   if(!owns()){reset();return;}
   if(order.project_id!==projectId||!/^order_[A-Za-z0-9]+$/.test(order.id||'')||!/^rzp_live_/.test(order.key_id||'')||!Number.isSafeInteger(order.amount)||order.amount<=0||order.currency!=='INR') throw new Error('Invalid server checkout response');
+  if(!axDeliveryRevision.sameCheckout(revision,order.revision)) throw new Error('Delivery revision changed. Review the latest video; no checkout was opened.');
   if(typeof window.Razorpay!=='function')throw new Error('Razorpay Checkout failed to load. Reload the secure site before trying again.');
   const rzp=new window.Razorpay({
    key:order.key_id, amount:order.amount, currency:order.currency, order_id:order.id,
@@ -101,6 +115,15 @@ async function completePayment() {
  }catch(e){if(owns())showToast(e.message,'err','');reset();}
 }
 
+// The project payment page can return directly to the editor's delivery.
+function axReviewProjectDelivery(projectId) {
+ const project=DB.projects().find(p=>p.id===projectId && p.creatorId===CU?.id);
+ if(!project?.freelancerId || CU?.role!=='creator') {
+  showToast('Project delivery is not available.','err','');return;
+ }
+ currentChatUserId=project.freelancerId;
+ cPage('chat',document.querySelector('#screen-creator .nav-item[data-page="chat"]'));
+}
 // Deep link from Aalynex Android: open EXACT project chat after account sync.
 // No automatic order creation, signature reuse, or payment attempt.
 (function axCheckoutDeepLink(){
